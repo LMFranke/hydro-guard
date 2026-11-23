@@ -26,6 +26,7 @@ const LAT_OFFSET = 90;
 const LNG_OFFSET = 180;
 const GRID_STRIDE = 262144;
 const DEG_LAT_METERS = 111320;
+const MAX_SEGMENT_STEP_METERS = 35;
 
 function toCellCoord(value: number, offset: number): number {
     return Math.floor((value + offset) / CELL_SIZE_DEG);
@@ -45,27 +46,52 @@ export function createRiverSpatialGrid(
     const cells = new Map<number, RiverSpatialNode[]>();
     const nodes: RiverSpatialNode[] = [];
 
+    const insertNode = (
+        lat: number,
+        lng: number,
+        isMain: boolean,
+        width: number
+    ) => {
+        const node: RiverSpatialNode = { lat, lng, isMain, width };
+        nodes.push(node);
+
+        const key = packCellKey(
+            toCellCoord(lat, LAT_OFFSET),
+            toCellCoord(lng, LNG_OFFSET)
+        );
+        const bucket = cells.get(key);
+        if (bucket) {
+            bucket.push(node);
+        } else {
+            cells.set(key, [node]);
+        }
+    };
+
     for (let s = 0; s < segments.length; s++) {
         const seg = segments[s];
         const isMain = seg.kind === 'river';
         const width = seg.channelWidthMeters;
         const pts = seg.points;
+        if (pts.length === 0) continue;
 
-        for (let p = 0; p < pts.length; p++) {
-            const lat = pts[p][0];
-            const lng = pts[p][1];
-            const node: RiverSpatialNode = { lat, lng, isMain, width };
-            nodes.push(node);
+        insertNode(pts[0][0], pts[0][1], isMain, width);
 
-            const key = packCellKey(
-                toCellCoord(lat, LAT_OFFSET),
-                toCellCoord(lng, LNG_OFFSET)
-            );
-            const bucket = cells.get(key);
-            if (bucket) {
-                bucket.push(node);
-            } else {
-                cells.set(key, [node]);
+        for (let p = 0; p < pts.length - 1; p++) {
+            const [lat1, lng1] = pts[p];
+            const [lat2, lng2] = pts[p + 1];
+            const dy = (lat2 - lat1) * DEG_LAT_METERS;
+            const dx = (lng2 - lng1) * degLngToMeters;
+            const segDist = Math.hypot(dx, dy);
+            const steps = Math.max(1, Math.ceil(segDist / MAX_SEGMENT_STEP_METERS));
+
+            for (let k = 1; k <= steps; k++) {
+                const t = k / steps;
+                insertNode(
+                    lat1 + (lat2 - lat1) * t,
+                    lng1 + (lng2 - lng1) * t,
+                    isMain,
+                    width
+                );
             }
         }
     }

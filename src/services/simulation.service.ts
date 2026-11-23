@@ -8,7 +8,11 @@ import type {
     StreetFloodSeverity,
     StreetQuotaDiagnostic,
 } from '../types';
-import { createRiverSpatialGrid, findNearestRiverNode } from '../utils';
+import {
+    createRiverSpatialGrid,
+    findNearestRiverNode,
+    type NearestRiverMatch,
+} from '../utils';
 
 interface BackendWaterwayDTO {
     id: string;
@@ -50,6 +54,15 @@ interface OverpassResponse {
     elements?: OverpassElement[];
 }
 
+interface RegionalElevationSampler {
+    samplePoint: (ptLat: number, ptLng: number) => number | null;
+    sampleLocalMin: (
+        ptLat: number,
+        ptLng: number,
+        pixelRadius: number
+    ) => number | null;
+}
+
 export interface CitySimulationDataset {
     citySlug: string;
     hydroMesh: CityHydrologyMesh;
@@ -62,7 +75,7 @@ const OVERPASS_ENDPOINTS = [
     'https://maps.mail.ru/osm/tools/overpass/api/interpreter',
 ];
 
-const SIMULATION_BROWSER_CACHE = 'hydroguard-simulation-v2';
+const SIMULATION_BROWSER_CACHE = 'hydroguard-simulation-v3';
 const DATASET_CACHE_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 const TERRARIUM_TILE_URL =
     'https://s3.amazonaws.com/elevation-tiles-prod/terrarium';
@@ -226,8 +239,9 @@ async function fetchUnifiedGeometry(
                 return data;
             }
         }
-    } catch {
-        return fetchUnifiedOverpassFallback(citySlug, center);
+        console.warn(`[Simulation] Backend returned HTTP ${response.status} for '${citySlug}'. Falling back to Overpass.`);
+    } catch (err) {
+        console.warn(`[Simulation] Backend unreachable for '${citySlug}'. Falling back to Overpass.`, err);
     }
 
     return fetchUnifiedOverpassFallback(citySlug, center);
@@ -452,29 +466,54 @@ export function searchCityStreetsCatalog(
         .map((street) => inspectStreetAtQuota(street, station, simulatedLevel));
 }
 
+function computeQuotaForRiverMatch(
+    vertex: [number, number],
+    match: NearestRiverMatch,
+    demSampler: RegionalElevationSampler | null
+): number | null {
+    const distMeters = match.distMeters;
+    const isMain = match.node.isMain;
+    const maxReach = isMain ? 1900 : 650;
+    if (distMeters > maxReach) return null;
+
+    if (demSampler) {
+        const streetZ = demSampler.samplePoint(vertex[0], vertex[1]);
+        const localRiverBedZ = demSampler.sampleLocalMin(
+            match.node.lat,
+            match.node.lng,
+            isMain ? 1 : 0
+        );
+
+        if (streetZ !== null && localRiverBedZ !== null) {
+            const rawHand = Math.max(0, streetZ - localRiverBedZ);
+            const correctedHand = Math.max(0, rawHand - 1.8) * 0.62;
+            const distPenalty =
+                (Math.max(0, distMeters - match.node.width * 0.65) /
+                    (isMain ? 180 : 85)) *
+                1.15;
+            return Math.max(1.2, correctedHand + distPenalty);
+        }
+    }
+
+    return 1.4 + (distMeters / (isMain ? 145 : 75)) * 1.1;
+}
+
 function buildStreetsFromCompactWays(
     rawStreets: BackendStreetWayDTO[],
     center: [number, number],
     hydroMesh: CityHydrologyMesh,
-    demSampler: ((ptLat: number, ptLng: number) => number | null) | null
+    demSampler: RegionalElevationSampler | null
 ): SimulatedStreetSegment[] {
-    const spatialGrid = createRiverSpatialGrid(hydroMesh.segments, center[0]);
-    if (spatialGrid.nodes.length === 0) return [];
+    const allWaterwaysGrid = createRiverSpatialGrid(hydroMesh.segments, center[0]);
+    if (allWaterwaysGrid.nodes.length === 0) return [];
 
-    let minRiverBedElevation = Infinity;
-    if (demSampler) {
-        for (let i = 0; i < spatialGrid.nodes.length; i++) {
-            const rn = spatialGrid.nodes[i];
-            const z = demSampler(rn.lat, rn.lng);
-            if (
-                z !== null &&
-                z < minRiverChannelCeiling(rn.isMain) &&
-                z < minRiverBedElevation
-            ) {
-                minRiverBedElevation = z;
-            }
-        }
-    }
+    const mainRiverSegments = hydroMesh.segments.filter(
+        (seg) => seg.kind === 'river'
+    );
+    const mainRiverGrid =
+        mainRiverSegments.length > 0
+            ? createRiverSpatialGrid(mainRiverSegments, center[0])
+            : null;
 
     const groupedByStreetName = new Map<
         string,
@@ -496,57 +535,79 @@ function buildStreetsFromCompactWays(
         if (!rawName || !el.points || el.points.length < 2) continue;
 
         const poly = el.points;
-        let bestDistSq = Infinity;
-        let closestVertex: [number, number] = poly[0];
-        let nearestRiverWidth = 30;
-        let nearestIsMain = true;
-        let foundMatch = false;
+        const samplePoints: [number, number][] = [];
 
-        const step = poly.length > 12 ? 2 : 1;
-        for (let v = 0; v < poly.length; v += step) {
-            const vertex = poly[v];
-            const currentSearchRadius = foundMatch
-                ? Math.min(1950, Math.sqrt(bestDistSq))
-                : 1950;
-            const match = findNearestRiverNode(
-                spatialGrid,
-                vertex[0],
-                vertex[1],
-                currentSearchRadius
+        for (let v = 0; v < poly.length; v++) {
+            samplePoints.push(poly[v]);
+            if (v < poly.length - 1) {
+                const [lat1, lng1] = poly[v];
+                const [lat2, lng2] = poly[v + 1];
+                const segDistMeters = Math.hypot(
+                    (lat2 - lat1) * 111320,
+                    (lng2 - lng1) * allWaterwaysGrid.degLngToMeters
+                );
+                if (segDistMeters > 45) {
+                    samplePoints.push([(lat1 + lat2) * 0.5, (lng1 + lng2) * 0.5]);
+                }
+            }
+        }
+
+        let bestQuota = Infinity;
+        let bestDistMeters = Infinity;
+        let bestPoint: [number, number] = poly[0];
+
+        for (let p = 0; p < samplePoints.length; p++) {
+            const pt = samplePoints[p];
+
+            const anyMatch = findNearestRiverNode(
+                allWaterwaysGrid,
+                pt[0],
+                pt[1],
+                1950
             );
+            if (anyMatch) {
+                const quota = computeQuotaForRiverMatch(pt, anyMatch, demSampler);
+                if (
+                    quota !== null &&
+                    (quota < bestQuota ||
+                        (quota === bestQuota && anyMatch.distMeters < bestDistMeters))
+                ) {
+                    bestQuota = quota;
+                    bestDistMeters = anyMatch.distMeters;
+                    bestPoint = pt;
+                }
+            }
 
-            if (match && match.distSq < bestDistSq) {
-                bestDistSq = match.distSq;
-                closestVertex = vertex;
-                nearestRiverWidth = match.node.width;
-                nearestIsMain = match.node.isMain;
-                foundMatch = true;
+            if (mainRiverGrid && (!anyMatch || !anyMatch.node.isMain)) {
+                const mainMatch = findNearestRiverNode(
+                    mainRiverGrid,
+                    pt[0],
+                    pt[1],
+                    1950
+                );
+                if (mainMatch) {
+                    const quota = computeQuotaForRiverMatch(
+                        pt,
+                        mainMatch,
+                        demSampler
+                    );
+                    if (
+                        quota !== null &&
+                        (quota < bestQuota ||
+                            (quota === bestQuota &&
+                                mainMatch.distMeters < bestDistMeters))
+                    ) {
+                        bestQuota = quota;
+                        bestDistMeters = mainMatch.distMeters;
+                        bestPoint = pt;
+                    }
+                }
             }
         }
 
-        if (!foundMatch) continue;
+        if (!Number.isFinite(bestQuota)) continue;
 
-        const segmentMinDist = Math.sqrt(bestDistSq);
-        const maxReach = nearestIsMain ? 1900 : 650;
-        if (segmentMinDist > maxReach) continue;
-
-        let handQuota = 2.2;
-        if (demSampler && Number.isFinite(minRiverBedElevation)) {
-            const streetZ = demSampler(closestVertex[0], closestVertex[1]);
-            if (streetZ !== null) {
-                const rawHand = Math.max(0, streetZ - minRiverBedElevation);
-                const correctedHand = Math.max(0, rawHand - 1.8) * 0.62;
-                const distPenalty =
-                    (Math.max(0, segmentMinDist - nearestRiverWidth * 0.65) /
-                        (nearestIsMain ? 180 : 85)) *
-                    1.15;
-                handQuota = Math.max(1.2, correctedHand + distPenalty);
-            }
-        } else {
-            handQuota = 1.4 + (segmentMinDist / (nearestIsMain ? 145 : 75)) * 1.1;
-        }
-
-        const effectiveQuota = Number(Math.min(14.8, handQuota).toFixed(2));
+        const effectiveQuota = Number(Math.min(14.8, bestQuota).toFixed(2));
         const normKey = rawName
             .normalize('NFD')
             .replace(/[\u0300-\u036f]/g, '')
@@ -561,9 +622,9 @@ function buildStreetsFromCompactWays(
                 name: rawName,
                 neighborhood: suburb,
                 highwayType: el.highwayType ?? 'residential',
-                focusPoint: closestVertex,
+                focusPoint: bestPoint,
                 polylines: [poly],
-                minDistanceMeters: Math.round(segmentMinDist),
+                minDistanceMeters: Math.round(bestDistMeters),
                 minEffectiveQuota: effectiveQuota,
             });
         } else {
@@ -575,8 +636,8 @@ function buildStreetsFromCompactWays(
             }
             if (effectiveQuota < existing.minEffectiveQuota) {
                 existing.minEffectiveQuota = effectiveQuota;
-                existing.focusPoint = closestVertex;
-                existing.minDistanceMeters = Math.round(segmentMinDist);
+                existing.focusPoint = bestPoint;
+                existing.minDistanceMeters = Math.round(bestDistMeters);
             }
         }
     }
@@ -596,15 +657,11 @@ function buildStreetsFromCompactWays(
         }));
 }
 
-function minRiverChannelCeiling(isMain: boolean): number {
-    return isMain ? 900 : 1200;
-}
-
 async function createRegionalElevationSampler(
     lat: number,
     lng: number,
     z: number
-): Promise<((ptLat: number, ptLng: number) => number | null) | null> {
+): Promise<RegionalElevationSampler | null> {
     const n = Math.pow(2, z);
     const latRad = (lat * Math.PI) / 180;
     const exactCenterX = ((lng + 180) / 360) * n;
@@ -639,22 +696,53 @@ async function createRegionalElevationSampler(
 
     if (tileMap.size === 0) return null;
 
-    return (ptLat: number, ptLng: number): number | null => {
+    const toGlobalPixel = (ptLat: number, ptLng: number): [number, number] => {
         const pLatRad = (ptLat * Math.PI) / 180;
         const exactX = ((ptLng + 180) / 360) * n;
         const exactY =
             ((1 - Math.log(Math.tan(pLatRad) + 1 / Math.cos(pLatRad)) / Math.PI) / 2) *
             n;
+        return [Math.floor(exactX * 256), Math.floor(exactY * 256)];
+    };
 
-        const tx = Math.floor(exactX);
-        const ty = Math.floor(exactY);
+    const readGlobalPixel = (px: number, py: number): number | null => {
+        const tx = Math.floor(px / 256);
+        const ty = Math.floor(py / 256);
         const elevations = tileMap.get(`${tx}:${ty}`);
         if (!elevations) return null;
-
-        const col = Math.min(255, Math.max(0, Math.floor((exactX - tx) * 256)));
-        const row = Math.min(255, Math.max(0, Math.floor((exactY - ty) * 256)));
+        const col = px - tx * 256;
+        const row = py - ty * 256;
         return elevations[row * 256 + col];
     };
+
+    const samplePoint = (ptLat: number, ptLng: number): number | null => {
+        const [gx, gy] = toGlobalPixel(ptLat, ptLng);
+        return readGlobalPixel(gx, gy);
+    };
+
+    const sampleLocalMin = (
+        ptLat: number,
+        ptLng: number,
+        pixelRadius: number
+    ): number | null => {
+        const [gx, gy] = toGlobalPixel(ptLat, ptLng);
+        if (pixelRadius <= 0) {
+            return readGlobalPixel(gx, gy);
+        }
+
+        let minZ = Infinity;
+        for (let dy = -pixelRadius; dy <= pixelRadius; dy++) {
+            for (let dx = -pixelRadius; dx <= pixelRadius; dx++) {
+                const zVal = readGlobalPixel(gx + dx, gy + dy);
+                if (zVal !== null && zVal < minZ) {
+                    minZ = zVal;
+                }
+            }
+        }
+        return Number.isFinite(minZ) ? minZ : null;
+    };
+
+    return { samplePoint, sampleLocalMin };
 }
 
 export function fetchDecodedElevationTile(

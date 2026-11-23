@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { Gauge, Mountain, Radio, Waves } from 'lucide-react';
 import type { MapViewMode } from '../../../../../types';
 
@@ -20,6 +21,8 @@ export function MapLayerControls({
                                      landslideCount,
                                      stationsCount,
                                  }: MapLayerControlsProps) {
+    const { t } = useTranslation('maps');
+
     return (
         <div className="hg-map-overlay-controls">
             <div className="hg-controls-group">
@@ -31,7 +34,7 @@ export function MapLayerControls({
                     onClick={() => onSelectMode('FLOOD')}
                 >
                     <Waves size={18} />
-                    <span>Inundações ({floodCount})</span>
+                    <span>{t('controls.floods', { count: floodCount })}</span>
                 </button>
 
                 <button
@@ -42,7 +45,7 @@ export function MapLayerControls({
                     onClick={() => onSelectMode('LANDSLIDE')}
                 >
                     <Mountain size={18} />
-                    <span>Desabamentos ({landslideCount})</span>
+                    <span>{t('controls.landslides', { count: landslideCount })}</span>
                 </button>
 
                 <button
@@ -53,7 +56,7 @@ export function MapLayerControls({
                     onClick={() => onSelectMode('SIMULATION')}
                 >
                     <Gauge size={18} />
-                    <span>Simulador de Cota</span>
+                    <span>{t('controls.simulator')}</span>
                 </button>
 
                 <button
@@ -62,7 +65,7 @@ export function MapLayerControls({
                     onClick={onToggleStations}
                 >
                     <Radio size={18} />
-                    <span>Estações ({stationsCount})</span>
+                    <span>{t('controls.stations', { count: stationsCount })}</span>
                 </button>
             </div>
         </div>
