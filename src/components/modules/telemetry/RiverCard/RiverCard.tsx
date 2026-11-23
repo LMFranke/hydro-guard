@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import {
     AlertCircle,
     Clock,
@@ -6,10 +7,12 @@ import {
     TrendingDown,
     TrendingUp,
 } from 'lucide-react';
+import { formatNumber } from '../../../../i18n';
 import type { RiverData } from '../../../../types';
 import {
+    formatShortDateTimeOrFallback,
+    getRiverStatusLabel,
     RIVER_STATUS_BADGE_VARIANT,
-    RIVER_STATUS_LABELS,
 } from '../../../../utils';
 import { Badge } from '../../../ui';
 import './RiverCard.css';
@@ -19,18 +22,27 @@ interface RiverCardProps {
 }
 
 export function RiverCard({ data }: RiverCardProps) {
+    const { t } = useTranslation(['dashboard', 'common']);
     const badgeVariant = RIVER_STATUS_BADGE_VARIANT[data.status];
-    const statusLabel = RIVER_STATUS_LABELS[data.status];
+    const statusLabel = getRiverStatusLabel(data.status);
     const statusCssKey = data.status.toLowerCase();
+    const formattedLastUpdate = data.lastMeasuredAtIso
+        ? formatShortDateTimeOrFallback(data.lastMeasuredAtIso)
+        : data.lastUpdate;
 
     const renderTrend = () => {
         if (data.trend === 'RISING') {
             return (
                 <div className="hg-river-trend-row trend-rising">
           <span className="hg-river-trend-label">
-            <TrendingUp size={15} /> Tendência: Subindo
+            <TrendingUp size={15} /> {t('dashboard:riverCard.trendRising')}
           </span>
-                    <strong>+{Math.abs(data.trendDeltaCm)} cm / última leitura</strong>
+                    <strong>
+                        {t('dashboard:riverCard.trendDelta', {
+                            sign: '+',
+                            cm: Math.abs(data.trendDeltaCm),
+                        })}
+                    </strong>
                 </div>
             );
         }
@@ -38,18 +50,23 @@ export function RiverCard({ data }: RiverCardProps) {
             return (
                 <div className="hg-river-trend-row trend-falling">
           <span className="hg-river-trend-label">
-            <TrendingDown size={15} /> Tendência: Recuando
+            <TrendingDown size={15} /> {t('dashboard:riverCard.trendFalling')}
           </span>
-                    <strong>-{Math.abs(data.trendDeltaCm)} cm / última leitura</strong>
+                    <strong>
+                        {t('dashboard:riverCard.trendDelta', {
+                            sign: '-',
+                            cm: Math.abs(data.trendDeltaCm),
+                        })}
+                    </strong>
                 </div>
             );
         }
         return (
             <div className="hg-river-trend-row trend-stable">
         <span className="hg-river-trend-label">
-          <Minus size={15} /> Tendência: Estável
+          <Minus size={15} /> {t('dashboard:riverCard.trendStable')}
         </span>
-                <strong>Sem variação brusca</strong>
+                <strong>{t('dashboard:riverCard.trendNoSuddenChange')}</strong>
             </div>
         );
     };
@@ -67,9 +84,9 @@ export function RiverCard({ data }: RiverCardProps) {
                     {data.isStale && (
                         <span
                             className="hg-stale-pill"
-                            title="A última transmissão desta estação ocorreu há mais de 3 horas."
+                            title={t('dashboard:riverCard.staleTitle')}
                         >
-              <AlertCircle size={11} /> Desatualizado
+              <AlertCircle size={11} /> {t('dashboard:riverCard.stalePill')}
             </span>
                     )}
                 </div>
@@ -77,9 +94,9 @@ export function RiverCard({ data }: RiverCardProps) {
 
             <div className="hg-river-card-body">
                 <div className="hg-river-measurement">
-                    <span className="label">Nível Atual</span>
+                    <span className="label">{t('dashboard:riverCard.currentLevel')}</span>
                     <strong className={`value text-${statusCssKey}`}>
-                        {data.currentLevel.toLocaleString('pt-BR', {
+                        {formatNumber(data.currentLevel, {
                             minimumFractionDigits: 2,
                             maximumFractionDigits: 2,
                         })}
@@ -88,26 +105,26 @@ export function RiverCard({ data }: RiverCardProps) {
                 </div>
 
                 <div className="hg-river-measurement">
-                    <span className="label">Vazão</span>
+                    <span className="label">{t('dashboard:riverCard.flowRate')}</span>
                     {data.flowRate !== null ? (
                         <strong className="value">
-                            {data.flowRate.toLocaleString('pt-BR')}
+                            {formatNumber(data.flowRate)}
                             <span className="unit-inline">m³/s</span>
                         </strong>
                     ) : (
                         <span
                             className="hg-metric-unavailable"
-                            title="Estação opera apenas com sensor de nível (régua linimétrica)"
+                            title={t('dashboard:riverCard.notMeasuredTitle')}
                         >
-              Não medido
+              {t('dashboard:riverCard.notMeasured')}
             </span>
                     )}
                 </div>
 
                 <div className="hg-river-measurement">
-                    <span className="label">Capacidade</span>
+                    <span className="label">{t('dashboard:riverCard.capacity')}</span>
                     <strong className="value">
-                        {data.capacityPercent.toLocaleString('pt-BR')}
+                        {formatNumber(data.capacityPercent)}
                         <span className="unit-inline">%</span>
                     </strong>
                 </div>
@@ -118,7 +135,8 @@ export function RiverCard({ data }: RiverCardProps) {
             <footer className="hg-river-card-footer">
                 <div className="hg-river-footer-row">
           <span className="hg-footer-meta">
-            <Clock size={12} /> Leitura: <strong>{data.lastUpdate}</strong>
+            <Clock size={12} /> {t('dashboard:riverCard.reading')}{' '}
+              <strong>{formattedLastUpdate}</strong>
           </span>
                     <span className="hg-footer-source" title={data.source}>
             <Database size={11} /> ANA #{data.id}

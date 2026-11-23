@@ -1,4 +1,5 @@
 import { useState, useId } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
     Area,
     AreaChart,
@@ -10,7 +11,9 @@ import {
     YAxis,
 } from 'recharts';
 import { useMonitoring } from '../../../../contexts';
+import { formatNumber } from '../../../../i18n';
 import type { RiverHistoryData } from '../../../../types';
+import { formatShortDateTimeOrFallback } from '../../../../utils';
 import './RiverChart.css';
 
 interface RiverChartProps {
@@ -18,6 +21,7 @@ interface RiverChartProps {
 }
 
 export function RiverChart({ data }: RiverChartProps) {
+    const { t } = useTranslation('dashboard');
     const { historyData } = useMonitoring();
     const riversList = data ?? historyData;
 
@@ -27,9 +31,7 @@ export function RiverChart({ data }: RiverChartProps) {
     if (!riversList || riversList.length === 0) {
         return (
             <section className="hg-chart-card">
-                <div className="hg-chart-empty">
-                    Sem histórico telemétrico disponível nas últimas 24 horas.
-                </div>
+                <div className="hg-chart-empty">{t('riverChart.empty')}</div>
             </section>
         );
     }
@@ -42,18 +44,21 @@ export function RiverChart({ data }: RiverChartProps) {
         ...currentRiver.history.map((d) => d.level)
     );
     const yAxisMax = Math.ceil(maxThreshold * 1.15);
+    const formattedLastUpdate = currentRiver.lastMeasuredAtIso
+        ? formatShortDateTimeOrFallback(currentRiver.lastMeasuredAtIso)
+        : currentRiver.lastUpdate;
 
     return (
-        <section className="hg-chart-card" aria-label="Nível nas Últimas 24 Horas">
+        <section className="hg-chart-card" aria-label={t('riverChart.title')}>
             <header className="hg-chart-header">
                 <div>
                     <div className="hg-chart-title-group">
                         <span className="hg-chart-indicator" />
-                        <h2 className="hg-chart-title">Nível nas Últimas 24 Horas</h2>
+                        <h2 className="hg-chart-title">{t('riverChart.title')}</h2>
                     </div>
                     <p className="hg-data-provenance-line" style={{ marginLeft: '14px' }}>
-                        Fonte: {currentRiver.source} • Unidade: metros (m) • Última leitura:{' '}
-                        <strong>{currentRiver.lastUpdate}</strong>
+                        {t('riverChart.provenance', { source: currentRiver.source })}{' '}
+                        <strong>{formattedLastUpdate}</strong>
                     </p>
                 </div>
 
@@ -67,7 +72,7 @@ export function RiverChart({ data }: RiverChartProps) {
                         value={currentRiver.riverId}
                         onChange={(e) => setSelectedRiverId(e.target.value)}
                         title={currentRiver.riverName}
-                        aria-label="Selecionar estação para visualizar histórico de 24 horas"
+                        aria-label={t('riverChart.selectAria')}
                     >
                         {riversList.map((river) => (
                             <option
@@ -114,10 +119,15 @@ export function RiverChart({ data }: RiverChartProps) {
 
                         <Tooltip
                             formatter={(value) => [
-                                `${Number(value ?? 0).toFixed(2)}m`,
-                                'Nível',
+                                `${formatNumber(Number(value ?? 0), {
+                                    minimumFractionDigits: 2,
+                                    maximumFractionDigits: 2,
+                                })}m`,
+                                t('riverChart.tooltipLevel'),
                             ]}
-                            labelFormatter={(label) => `Horário: ${String(label ?? '')}`}
+                            labelFormatter={(label) =>
+                                t('riverChart.tooltipTime', { time: String(label ?? '') })
+                            }
                             contentStyle={{
                                 borderRadius: '8px',
                                 border: '1px solid #cbd5e1',
@@ -131,7 +141,9 @@ export function RiverChart({ data }: RiverChartProps) {
                             strokeDasharray="3 3"
                             label={{
                                 position: 'insideBottomLeft',
-                                value: `Atenção ${currentRiver.thresholds.attention}m`,
+                                value: t('riverChart.refAttention', {
+                                    value: formatNumber(currentRiver.thresholds.attention),
+                                }),
                                 fill: '#d97706',
                                 fontSize: 11,
                             }}
@@ -142,7 +154,9 @@ export function RiverChart({ data }: RiverChartProps) {
                             strokeDasharray="3 3"
                             label={{
                                 position: 'insideBottomLeft',
-                                value: `Alerta ${currentRiver.thresholds.warning}m`,
+                                value: t('riverChart.refWarning', {
+                                    value: formatNumber(currentRiver.thresholds.warning),
+                                }),
                                 fill: '#ea580c',
                                 fontSize: 11,
                             }}
@@ -153,7 +167,9 @@ export function RiverChart({ data }: RiverChartProps) {
                             strokeDasharray="3 3"
                             label={{
                                 position: 'insideBottomLeft',
-                                value: `Emergência ${currentRiver.thresholds.emergency}m`,
+                                value: t('riverChart.refEmergency', {
+                                    value: formatNumber(currentRiver.thresholds.emergency),
+                                }),
                                 fill: '#dc2626',
                                 fontSize: 11,
                             }}

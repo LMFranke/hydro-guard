@@ -25,14 +25,10 @@ export interface RiverData {
     trend: WaterTrend;
     trendDeltaCm: number;
     lastUpdate: string;
+    lastMeasuredAtIso: string | null;
     source: string;
     isStale: boolean;
     readingAgeMinutes: number | null;
-}
-
-export interface RiverHistoryPoint {
-    time: string;
-    level: number;
 }
 
 export interface RiverHistoryData {
@@ -41,14 +37,10 @@ export interface RiverHistoryData {
     stationName: string;
     source: string;
     lastUpdate: string;
+    lastMeasuredAtIso: string | null;
     isStale: boolean;
     thresholds: RiverThresholds;
     history: RiverHistoryPoint[];
-}
-
-export interface RainPeriodMeasurement {
-    periodLabel: string;
-    value: number;
 }
 
 export interface RainGaugeData {
@@ -57,9 +49,20 @@ export interface RainGaugeData {
     isRainingNow: boolean;
     maxScale: number;
     lastUpdated: string;
+    lastMeasuredAtIso: string | null;
     source: string;
     isStale: boolean;
     measurements: RainPeriodMeasurement[];
+}
+
+export interface RiverHistoryPoint {
+    time: string;
+    level: number;
+}
+
+export interface RainPeriodMeasurement {
+    periodLabel: string;
+    value: number;
 }
 
 export interface TelemetryStationMarker {

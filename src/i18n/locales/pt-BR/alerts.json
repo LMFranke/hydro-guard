@@ -1,0 +1,70 @@
+{
+  "header": {
+    "title": "Central de Alertas e Histórico de Ocorrências",
+    "subtitle": "Avisos oficiais com rastreabilidade de origem, validade e área afetada em {{city}}.",
+    "activeTab": "Alertas Ativos ({{count}})",
+    "historyTab": "Histórico ({{count}})",
+    "newAlertButton": "Novo Alerta"
+  },
+  "empty": {
+    "activeTitle": "Nenhum Alerta Ativo no Momento",
+    "activeBodyPrefix": "Não há ocorrências vigentes para {{city}}. Você pode consultar alertas anteriores na aba",
+    "historyTitle": "Nenhum Registro no Histórico",
+    "historyBody": "Alertas encerrados pelo operador ou que atingirem o prazo de validade ficarão arquivados e consultáveis aqui."
+  },
+  "card": {
+    "source": "Origem: {{source}}",
+    "lifecycle": {
+      "ACTIVE": "VIGENTE / ATIVO",
+      "CLOSED": "ENCERRADO PELO OPERADOR",
+      "EXPIRED": "PRAZO EXPIRADO"
+    },
+    "severity": "Severidade: {{severity}}",
+    "closeButton": "Encerrar Alerta",
+    "closeTitle": "Encerrar Alerta e Mover para o Histórico",
+    "affectedArea": "Área Afetada:",
+    "issuedAt": "Emissão:",
+    "updatedAt": "Última atualização:",
+    "validUntil": "Validade:",
+    "closedAt": "Encerrado em:",
+    "guidelinesTitle": "Orientações de Segurança à População:",
+    "viewOnMap": "Ver Área Afetada no Mapa",
+    "viewOnMapTitle": "Visualizar marcação deste alerta no Mapa de Perigo",
+    "copyButton": "Copiar Comunicado",
+    "copiedButton": "Comunicado Copiado!",
+    "copyTitle": "Copiar boletim formatado para área de transferência",
+    "shareWhatsApp": "Compartilhar no WhatsApp",
+    "shareWhatsAppTitle": "Compartilhar alerta oficial no WhatsApp"
+  },
+  "modal": {
+    "title": "Emitir Novo Alerta Oficial",
+    "publishError": "Erro ao publicar alerta. Verifique se a sua sessão de coordenador ainda é válida.",
+    "defaultSource": "Defesa Civil Municipal ({{city}})",
+    "titleLabel": "Título da Ocorrência",
+    "titlePlaceholder": "Ex: Risco de Transbordo e Alagamento",
+    "severityLabel": "Nível de Gravidade",
+    "severityOptions": {
+      "WATCH": "Atenção (Amarelo)",
+      "WARNING": "Alerta (Laranja)",
+      "CRITICAL": "Crítico / Emergência (Vermelho)"
+    },
+    "validityLabel": "Prazo de Validade",
+    "validityOptions": {
+      "6": "6 horas",
+      "12": "12 horas (Padrão)",
+      "24": "24 horas",
+      "48": "48 horas",
+      "72": "72 horas"
+    },
+    "regionLabel": "Região / Área Afetada",
+    "regionPlaceholder": "Ex: Bairro Centro e Margens do Rio",
+    "sourceLabel": "Órgão Emissor (Origem)",
+    "sourcePlaceholder": "Defesa Civil de {{city}}",
+    "descriptionLabel": "Descrição do Evento",
+    "descriptionPlaceholder": "Descreva a situação hidrometeorológica atual...",
+    "instructionsLabel": "Orientações de Segurança (uma por linha)",
+    "instructionsPlaceholder": "Evite transitar em áreas alagadas\nDesligue a rede elétrica em caso de avanço da água\nAcione o 199 em caso de emergência",
+    "publishing": "Publicando...",
+    "publishButton": "Publicar Alerta Oficial"
+  }
+}

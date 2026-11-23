@@ -1,5 +1,6 @@
 import { useRef, useState, useEffect, useCallback } from 'react';
 import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import {
     AlertTriangle,
     ArrowRight,
@@ -20,10 +21,15 @@ import {
 } from '../components/modules';
 import { Button } from '../components/ui';
 import { useMonitoring, useTenant } from '../contexts';
-import { OFFICIAL_ALERT_SEVERITY_LABELS } from '../utils';
+import { getActiveLocale } from '../i18n';
+import {
+    formatAlertIssuedAt,
+    getOfficialAlertSeverityLabel,
+} from '../utils';
 import './Pages.css';
 
 export function DashboardPage() {
+    const { t } = useTranslation(['dashboard', 'common']);
     const { citySlug, cityDisplayName } = useTenant();
     const {
         rivers,
@@ -77,12 +83,27 @@ export function DashboardPage() {
     const showCarouselButtons = canScrollLeft || canScrollRight;
     const primaryActiveAlert = alerts[0] ?? null;
 
+    const healthReason = systemHealth.messageKey
+        ? t(`common:${systemHealth.messageKey}`)
+        : systemHealth.message;
+
+    const syncedTimeLabel = lastUpdatedAt
+        ? lastUpdatedAt.toLocaleTimeString(getActiveLocale(), {
+            hour: '2-digit',
+            minute: '2-digit',
+        })
+        : null;
+
+    const primaryAlertExpiresLabel = primaryActiveAlert?.expiresAtIso
+        ? formatAlertIssuedAt(primaryActiveAlert.expiresAtIso)
+        : primaryActiveAlert?.expiresAt;
+
     if (isLoadingTelemetry && rivers.length === 0) {
         return (
             <div className="hg-page-status-box" role="status" aria-live="polite">
                 <Loader2 size={32} className="hg-spinner-icon" />
-                <h3>Sincronizando Telemetria Hidrológica</h3>
-                <p>Obtendo leituras das estações da ANA para {cityDisplayName}...</p>
+                <h3>{t('dashboard:loading.title')}</h3>
+                <p>{t('dashboard:loading.subtitle', { city: cityDisplayName })}</p>
             </div>
         );
     }
@@ -107,16 +128,24 @@ export function DashboardPage() {
                         <div className="hg-callout-content">
                             <div className="hg-callout-badges">
                 <span className="hg-callout-sev-pill">
-                  ALERTA{' '}
-                    {OFFICIAL_ALERT_SEVERITY_LABELS[primaryActiveAlert.severity]}
+                  {t('dashboard:alertCallout.severityPrefix', {
+                      severity: getOfficialAlertSeverityLabel(
+                          primaryActiveAlert.severity
+                      ),
+                  })}
                 </span>
                                 <span className="hg-callout-meta-pill">
-                  <MapPin size={13} /> Área Afetada: {primaryActiveAlert.region}
+                  <MapPin size={13} />{' '}
+                                    {t('dashboard:alertCallout.affectedArea', {
+                                        region: primaryActiveAlert.region,
+                                    })}
                 </span>
-                                {primaryActiveAlert.expiresAt && (
+                                {primaryAlertExpiresLabel && (
                                     <span className="hg-callout-meta-pill">
-                    <Clock size={13} /> Válido até:{' '}
-                                        {primaryActiveAlert.expiresAt}
+                    <Clock size={13} />{' '}
+                                        {t('dashboard:alertCallout.validUntil', {
+                                            date: primaryAlertExpiresLabel,
+                                        })}
                   </span>
                                 )}
                             </div>
@@ -130,10 +159,14 @@ export function DashboardPage() {
 
                     <div className="hg-callout-actions">
                         <Link to={`/${citySlug}/maps`} className="hg-callout-btn-secondary">
-                            Ver no Mapa
+                            {t('dashboard:alertCallout.viewOnMap')}
                         </Link>
                         <Link to={`/${citySlug}/alerts`} className="hg-callout-btn-primary">
-                            <span>Orientações ({alerts.length})</span>
+              <span>
+                {t('dashboard:alertCallout.guidelines', {
+                    count: alerts.length,
+                })}
+              </span>
                             <ArrowRight size={15} />
                         </Link>
                     </div>
@@ -148,27 +181,25 @@ export function DashboardPage() {
                     <div>
                         <div className="hg-rivers-title-wrap">
                             <h2 id="rivers-section-title" className="hg-section-title">
-                                Nível dos Rios em Tempo Real
+                                {t('dashboard:rivers.title')}
                             </h2>
                             <span className="hg-rivers-count-badge">
                 {rivers.length > 0
-                    ? `${rivers.length} estações ativas`
-                    : 'Dado indisponível'}
+                    ? t('dashboard:rivers.activeStations', {
+                        count: rivers.length,
+                    })
+                    : t('dashboard:rivers.unavailableBadge')}
               </span>
                         </div>
                         <p className="hg-data-provenance-line">
                             <Database size={13} />
                             <span>
-                <strong>Fonte externa consumida:</strong> Agência Nacional de
-                Águas e Saneamento Básico (ANA — Webservice HidroWeb)
+                <strong>{t('dashboard:rivers.sourceLabel')}</strong>{' '}
+                                {t('dashboard:rivers.sourceValue')}
               </span>
-                            {lastUpdatedAt && (
+                            {syncedTimeLabel && (
                                 <span>
-                  • Sincronizado às{' '}
-                                    {lastUpdatedAt.toLocaleTimeString('pt-BR', {
-                                        hour: '2-digit',
-                                        minute: '2-digit',
-                                    })}
+                  {t('dashboard:rivers.syncedAt', { time: syncedTimeLabel })}
                 </span>
                             )}
                         </p>
@@ -181,8 +212,8 @@ export function DashboardPage() {
                                 className="hg-carousel-nav-btn"
                                 onClick={() => handleScroll('left')}
                                 disabled={!canScrollLeft}
-                                title="Ver estações anteriores"
-                                aria-label="Ver estações anteriores"
+                                title={t('dashboard:rivers.prevStations')}
+                                aria-label={t('dashboard:rivers.prevStations')}
                             >
                                 <ChevronLeft size={20} />
                             </button>
@@ -191,8 +222,8 @@ export function DashboardPage() {
                                 className="hg-carousel-nav-btn"
                                 onClick={() => handleScroll('right')}
                                 disabled={!canScrollRight}
-                                title="Ver mais estações à direita"
-                                aria-label="Ver mais estações à direita"
+                                title={t('dashboard:rivers.nextStations')}
+                                aria-label={t('dashboard:rivers.nextStations')}
                             >
                                 <ChevronRight size={20} />
                             </button>
@@ -204,13 +235,12 @@ export function DashboardPage() {
                     <div className="hg-telemetry-unavailable-box" role="alert">
                         <WifiOff size={36} className="hg-unavailable-icon" />
                         <div className="hg-unavailable-text">
-                            <h3>Dados Hidrológicos Temporariamente Indisponíveis</h3>
+                            <h3>{t('dashboard:rivers.unavailableTitle')}</h3>
                             <p>
-                                Não foi possível obter leituras recentes das estações
-                                telemétricas da ANA para <strong>{cityDisplayName}</strong> (
-                                {systemHealth.message}). O sistema não exibe valores simulados
-                                no painel de telemetria para evitar falsa percepção de
-                                normalidade.
+                                {t('dashboard:rivers.unavailableBody', {
+                                    city: cityDisplayName,
+                                    reason: healthReason,
+                                })}
                             </p>
                         </div>
                         <Button
@@ -220,7 +250,9 @@ export function DashboardPage() {
                             onClick={handleRetrySync}
                             disabled={isRetrying}
                         >
-                            {isRetrying ? 'Verificando fonte...' : 'Tentar Novamente'}
+                            {isRetrying
+                                ? t('dashboard:rivers.checkingSource')
+                                : t('dashboard:rivers.retry')}
                         </Button>
                     </div>
                 ) : (

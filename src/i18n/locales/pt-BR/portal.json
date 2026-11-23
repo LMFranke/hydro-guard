@@ -1,0 +1,28 @@
+{
+  "documentTitle": "HydroGuard | Portal Estadual de Defesa Civil - SC",
+  "header": {
+    "title": "HYDROGUARD • SANTA CATARINA",
+    "subtitle": "Plataforma Estadual de Monitoramento Hidrometeorológico e Defesa Civil",
+    "integratedCount_one": "{{count}} Município com Defesa Civil Integrada",
+    "integratedCount_other": "{{count}} Municípios com Defesa Civil Integrada"
+  },
+  "map": {
+    "ariaLabel": "Mapa de Divisões Municipais de Santa Catarina",
+    "title": "Malha Municipal de Santa Catarina (IBGE)",
+    "subtitle": "Clique em um município destacado no mapa para abrir o painel da Defesa Civil local.",
+    "defaultMunicipality": "Município",
+    "tooltipActive": "📍 {{name}} - {{state}} • Monitoramento Ativo (Clique para acessar)",
+    "tooltipInactive": "{{name}} (Não integrado)",
+    "markerTooltip": "{{name}} - {{state}} (Acessar Painel)",
+    "legendActive": "Defesa Civil Integrada (Clique para abrir)",
+    "legendInactive": "Demais Municípios de SC (295 divisões)"
+  },
+  "sidebar": {
+    "title": "Municípios Monitorados",
+    "subtitle": "Selecione uma cidade para visualizar telemetria da ANA, radar e alertas.",
+    "searchPlaceholder": "Buscar município cadastrado...",
+    "loading": "Carregando municípios...",
+    "routeLabel": "Rota: /{{slug}}",
+    "accessAction": "Acessar"
+  }
+}

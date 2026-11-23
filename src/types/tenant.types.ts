@@ -30,11 +30,19 @@ export interface SystemHealthDTO {
     simulatedOutage?: boolean;
 }
 
+export type SystemHealthMessageKey =
+    | 'health.messages.checking'
+    | 'health.messages.backendOffline'
+    | 'health.messages.anaNoRecentReadings'
+    | 'health.messages.diagnosticUnavailable'
+    | 'health.messages.backendUnreachable';
+
 export interface SystemHealthState {
     backendStatus: ServiceOperationalStatus;
     anaApiStatus: ServiceOperationalStatus;
     anaLatencyMs: number | null;
     checkedAt: string | null;
     message: string;
+    messageKey?: SystemHealthMessageKey;
     simulatedOutage?: boolean;
 }

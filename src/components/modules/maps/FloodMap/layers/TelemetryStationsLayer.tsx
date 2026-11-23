@@ -1,11 +1,13 @@
+import { useTranslation } from 'react-i18next';
 import { CircleMarker, Popup } from 'react-leaflet';
+import { formatNumber } from '../../../../../i18n';
 import type {
     RiverStatus,
     TelemetryStationMarker,
 } from '../../../../../types';
 import {
-    formatShortDateTimePtBr,
-    RIVER_STATUS_LABELS,
+    formatShortDateTimeOrFallback,
+    getRiverStatusLabel,
 } from '../../../../../utils';
 import { Badge, type BadgeVariant } from '../../../../ui';
 
@@ -23,6 +25,8 @@ const STATION_MARKER_COLOR: Record<RiverStatus, string> = {
 export function TelemetryStationsLayer({
                                            stations,
                                        }: TelemetryStationsLayerProps) {
+    const { t } = useTranslation(['maps', 'common']);
+
     return (
         <>
             {stations.map((station) => {
@@ -49,31 +53,35 @@ export function TelemetryStationsLayer({
                                 <strong>{station.stationName}</strong>
                                 <span className="hg-station-popup-meta">
                   {isPluviometric
-                      ? 'Pluviômetro'
-                      : 'Estação Fluviométrica'}{' '}
+                      ? t('maps:stationsLayer.rainGauge')
+                      : t('maps:stationsLayer.fluviometricStation')}{' '}
                                     #{station.stationCode} • {station.riverName}
                 </span>
                                 <div>
                                     <Badge variant={statusVariant}>
-                                        {RIVER_STATUS_LABELS[station.status]}
+                                        {getRiverStatusLabel(station.status)}
                                     </Badge>
                                 </div>
 
                                 <div className="hg-station-metrics-grid">
                                     {station.currentLevelMeters !== null && (
                                         <div className="hg-station-metric-item">
-                                            <span>Nível</span>
+                                            <span>{t('maps:stationsLayer.level')}</span>
                                             <strong>
-                                                {station.currentLevelMeters.toFixed(2)} m
+                                                {formatNumber(station.currentLevelMeters, {
+                                                    minimumFractionDigits: 2,
+                                                    maximumFractionDigits: 2,
+                                                })}{' '}
+                                                m
                                             </strong>
                                         </div>
                                     )}
 
                                     {station.currentFlowM3s !== null && (
                                         <div className="hg-station-metric-item">
-                                            <span>Vazão</span>
+                                            <span>{t('maps:stationsLayer.flowRate')}</span>
                                             <strong>
-                                                {station.currentFlowM3s.toLocaleString('pt-BR', {
+                                                {formatNumber(station.currentFlowM3s, {
                                                     maximumFractionDigits: 1,
                                                 })}{' '}
                                                 m³/s
@@ -82,13 +90,20 @@ export function TelemetryStationsLayer({
                                     )}
 
                                     <div className="hg-station-metric-item">
-                                        <span>Chuva 24h</span>
-                                        <strong>{station.accumulatedRain24hMm} mm</strong>
+                                        <span>{t('maps:stationsLayer.rain24h')}</span>
+                                        <strong>
+                                            {formatNumber(station.accumulatedRain24hMm, {
+                                                maximumFractionDigits: 1,
+                                            })}{' '}
+                                            mm
+                                        </strong>
                                     </div>
                                 </div>
 
                                 <span className="hg-station-popup-meta">
-                  Leitura: {formatShortDateTimePtBr(station.lastRead)}
+                  {t('maps:stationsLayer.reading', {
+                      date: formatShortDateTimeOrFallback(station.lastRead),
+                  })}
                 </span>
                             </div>
                         </Popup>

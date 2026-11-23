@@ -7,7 +7,7 @@
     margin-bottom: 2rem;
     gap: 1rem;
     min-height: 240px;
-    padding: 2.25rem;
+    padding: 4rem 2.25rem 2.25rem;
     border-radius: var(--radius-lg);
     background-color: #0f172a;
     background-size: cover;
@@ -29,6 +29,25 @@
             );
     background-size: 24px 24px, cover;
     background-repeat: repeat, no-repeat;
+}
+
+.hg-page-header-top-right {
+    position: absolute;
+    top: 1.25rem;
+    right: 1.5rem;
+    z-index: 2;
+}
+
+.hg-page-header-lang {
+    background-color: rgba(15, 23, 42, 0.55);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border-color: rgba(255, 255, 255, 0.22);
+}
+
+.hg-page-header-lang:hover {
+    background-color: rgba(15, 23, 42, 0.72);
+    border-color: rgba(255, 255, 255, 0.38);
 }
 
 .hg-header-titles h1 {
@@ -62,7 +81,12 @@
 @media (max-width: 640px) {
     .hg-page-header {
         min-height: 200px;
-        padding: 1.5rem;
+        padding: 3.75rem 1.5rem 1.5rem;
+    }
+
+    .hg-page-header-top-right {
+        top: 1rem;
+        right: 1rem;
     }
 
     .hg-header-titles h1 {

@@ -1,6 +1,12 @@
+import { useTranslation } from 'react-i18next';
 import { CloudLightning, CloudRain, CloudSun, Sun } from 'lucide-react';
+import { formatNumber } from '../../../../i18n';
 import type { DailyForecast, WeatherType } from '../../../../types';
-import { FORECAST_SEVERITY_LABELS } from '../../../../utils';
+import {
+    formatShortMonthDay,
+    getForecastSeverityLabel,
+    getWeekdayLabel,
+} from '../../../../utils';
 import { Badge, type BadgeVariant } from '../../../ui';
 import './WeatherForecast.css';
 
@@ -22,17 +28,21 @@ function renderWeatherIcon(type: WeatherType) {
 }
 
 export function WeatherForecast({ forecastData }: WeatherForecastProps) {
+    const { t } = useTranslation('weather');
+
     return (
         <section className="hg-surface-section" aria-labelledby="forecast-title">
             <header className="hg-section-header">
                 <div>
                     <h2 id="forecast-title" className="hg-section-title">
-                        Previsão e Histórico Meteorológico (10 Dias)
+                        {t('forecast.title')}
                     </h2>
                     <p className="hg-section-subtitle">
-                        Monitorização dos 3 dias anteriores e previsão para os próximos 7
-                        dias • <strong>Fonte externa:</strong> Open-Meteo Forecast API
-                        (Modelos GFS/ECMWF) • <strong>Unidades:</strong> °C e mm.
+                        {t('forecast.subtitlePrefix')}{' '}
+                        <strong>{t('forecast.externalSourceLabel')}</strong>{' '}
+                        {t('forecast.externalSourceValue')}{' '}
+                        <strong>{t('forecast.unitsLabel')}</strong>{' '}
+                        {t('forecast.unitsValue')}
                     </p>
                 </div>
             </header>
@@ -49,14 +59,22 @@ export function WeatherForecast({ forecastData }: WeatherForecastProps) {
                         .filter(Boolean)
                         .join(' ');
 
+                    const weekdayLabel =
+                        typeof day.dayOfWeekIndex === 'number'
+                            ? getWeekdayLabel(day.dayOfWeekIndex)
+                            : day.dayOfWeek;
+                    const formattedDate = formatShortMonthDay(day.id);
+
                     return (
                         <article key={day.id} className={cardClasses}>
-                            {day.isToday && <span className="hg-today-label">HOJE</span>}
+                            {day.isToday && (
+                                <span className="hg-today-label">{t('forecast.today')}</span>
+                            )}
 
                             <header className="hg-day-header">
-                                <h3 className="hg-day-name">{day.dayOfWeek}</h3>
+                                <h3 className="hg-day-name">{weekdayLabel}</h3>
                                 <time className="hg-day-date" dateTime={day.id}>
-                                    {day.date}
+                                    {formattedDate}
                                 </time>
                             </header>
 
@@ -65,29 +83,41 @@ export function WeatherForecast({ forecastData }: WeatherForecastProps) {
                             </div>
 
                             <div className="hg-temperature-group">
-                <span className="hg-temp-max" title="Temperatura Máxima">
+                <span
+                    className="hg-temp-max"
+                    title={t('forecast.maxTempTitle')}
+                >
                   {day.maxTemp}°
                 </span>
                                 <span className="hg-temp-divider">/</span>
-                                <span className="hg-temp-min" title="Temperatura Mínima">
+                                <span
+                                    className="hg-temp-min"
+                                    title={t('forecast.minTempTitle')}
+                                >
                   {day.minTemp}°
                 </span>
                             </div>
 
                             <div className="hg-rain-details">
                                 <div className="hg-rain-stat">
-                                    <span className="hg-stat-label">Chuva:</span>
-                                    <span className="hg-stat-value">{day.rainVolume} mm</span>
+                  <span className="hg-stat-label">
+                    {t('forecast.rainLabel')}
+                  </span>
+                                    <span className="hg-stat-value">
+                    {formatNumber(day.rainVolume)} mm
+                  </span>
                                 </div>
                                 <div className="hg-rain-stat">
-                                    <span className="hg-stat-label">Chance:</span>
+                  <span className="hg-stat-label">
+                    {t('forecast.chanceLabel')}
+                  </span>
                                     <span className="hg-stat-value">{day.rainProbability}%</span>
                                 </div>
                             </div>
 
                             <footer className="hg-day-footer">
                                 <Badge variant={severityKey} block>
-                                    {FORECAST_SEVERITY_LABELS[day.alertSeverity]}
+                                    {getForecastSeverityLabel(day.alertSeverity)}
                                 </Badge>
                             </footer>
                         </article>

@@ -1,3 +1,4 @@
+import i18n from '../../i18n';
 import type {
     RainGaugeData,
     RiverData,
@@ -9,13 +10,21 @@ import type {
 } from '../../types';
 import {
     extractHourMinute,
-    formatShortDateTimePtBr,
+    formatShortDateTimeOrFallback,
     mapBackendStationStatus,
     normalizeAnaTimestamp,
 } from '../../utils';
 
 const STALE_READING_THRESHOLD_MINUTES = 180;
-const ANA_SOURCE_NAME = 'Agência Nacional de Águas (ANA - HidroWeb)';
+
+function formatAnaStationSource(stationCode: string): string {
+    const anaName = i18n.t('defaults.anaSource', { ns: 'common' });
+    const stationTag = i18n.t('defaults.stationTag', {
+        ns: 'common',
+        code: stationCode,
+    });
+    return `${anaName} • ${stationTag}`;
+}
 
 function evaluateReadingAgeMinutes(rawTimestamp: string | null): number | null {
     if (!rawTimestamp || rawTimestamp.trim() === '') return null;
@@ -71,14 +80,14 @@ export function mapStationsToRiverCards(
             const ageMinutes = evaluateReadingAgeMinutes(station.lastMeasuredAt);
             const isStale =
                 ageMinutes === null || ageMinutes > STALE_READING_THRESHOLD_MINUTES;
-
-            const formattedUpdate = station.lastMeasuredAt
-                ? formatShortDateTimePtBr(normalizeAnaTimestamp(station.lastMeasuredAt))
-                : 'Horário indisponível';
+            const lastMeasuredAtIso = station.lastMeasuredAt
+                ? normalizeAnaTimestamp(station.lastMeasuredAt)
+                : null;
 
             return {
                 id: station.stationCode,
-                name: station.riverName || 'Rio Monitorado',
+                name:
+                    station.riverName || i18n.t('defaults.monitoredRiver', { ns: 'common' }),
                 location: station.stationName,
                 currentLevel,
                 flowRate:
@@ -89,8 +98,9 @@ export function mapStationsToRiverCards(
                 status: mapBackendStationStatus(station.status),
                 trend,
                 trendDeltaCm: deltaCm,
-                lastUpdate: formattedUpdate,
-                source: `${ANA_SOURCE_NAME} • Estação #${station.stationCode}`,
+                lastUpdate: formatShortDateTimeOrFallback(lastMeasuredAtIso),
+                lastMeasuredAtIso,
+                source: formatAnaStationSource(station.stationCode),
                 isStale,
                 readingAgeMinutes: ageMinutes,
             };
@@ -117,7 +127,9 @@ export function mapStationsToMapMarkers(
                 stationCode: station.stationCode,
                 stationName: station.stationName,
                 stationType: station.stationType,
-                riverName: station.riverName || 'Pluviômetro Urbano',
+                riverName:
+                    station.riverName ||
+                    i18n.t('defaults.urbanRainGauge', { ns: 'common' }),
                 coordinates: [station.latitude, station.longitude],
                 currentLevelMeters:
                     station.currentLevelMeters !== null
@@ -132,7 +144,7 @@ export function mapStationsToMapMarkers(
                 ),
                 status: mapBackendStationStatus(station.status),
                 lastRead: normalizeAnaTimestamp(station.lastMeasuredAt),
-                source: `${ANA_SOURCE_NAME} • Estação #${station.stationCode}`,
+                source: formatAnaStationSource(station.stationCode),
                 isStale,
             };
         });
@@ -152,16 +164,17 @@ export function mapStationsToRiverHistory(
             const ageMinutes = evaluateReadingAgeMinutes(station.lastMeasuredAt);
             const isStale =
                 ageMinutes === null || ageMinutes > STALE_READING_THRESHOLD_MINUTES;
-            const formattedUpdate = station.lastMeasuredAt
-                ? formatShortDateTimePtBr(normalizeAnaTimestamp(station.lastMeasuredAt))
-                : 'Horário indisponível';
+            const lastMeasuredAtIso = station.lastMeasuredAt
+                ? normalizeAnaTimestamp(station.lastMeasuredAt)
+                : null;
 
             return {
                 riverId: station.stationCode,
                 riverName: `${station.riverName} (${station.stationName})`,
                 stationName: station.stationName,
-                source: `${ANA_SOURCE_NAME} • Estação #${station.stationCode}`,
-                lastUpdate: formattedUpdate,
+                source: formatAnaStationSource(station.stationCode),
+                lastUpdate: formatShortDateTimeOrFallback(lastMeasuredAtIso),
+                lastMeasuredAtIso,
                 isStale,
                 thresholds: {
                     attention: Number((station.thresholdWarning || 4.0).toFixed(2)),
@@ -210,6 +223,9 @@ export function mapStationsToRainData(
     const ageMinutes = evaluateReadingAgeMinutes(pluvStation.lastMeasuredAt);
     const isStale =
         ageMinutes === null || ageMinutes > STALE_READING_THRESHOLD_MINUTES;
+    const lastMeasuredAtIso = pluvStation.lastMeasuredAt
+        ? normalizeAnaTimestamp(pluvStation.lastMeasuredAt)
+        : null;
 
     return {
         stationId: pluvStation.stationCode,
@@ -217,7 +233,8 @@ export function mapStationsToRainData(
         isRainingNow: rain1h > 0.2,
         maxScale: Math.max(100, Math.ceil((rain24h + 20) / 50) * 50),
         lastUpdated: extractHourMinute(pluvStation.lastMeasuredAt),
-        source: `${ANA_SOURCE_NAME} • Estação #${pluvStation.stationCode}`,
+        lastMeasuredAtIso,
+        source: formatAnaStationSource(pluvStation.stationCode),
         isStale,
         measurements: [
             { periodLabel: '1h', value: rain1h },

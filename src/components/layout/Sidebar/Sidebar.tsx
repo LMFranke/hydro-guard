@@ -1,5 +1,6 @@
 import { useState, useEffect, type FormEvent } from 'react';
 import { Link, NavLink } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import {
     Activity,
     CloudRain,
@@ -21,22 +22,21 @@ import {
 } from 'lucide-react';
 import defaultLogoFallback from '../../../assets/favicon.svg';
 import { useAuth, useMonitoring, useTenant } from '../../../contexts';
+import { WrongCityAccountError } from '../../../contexts/AuthContext';
 import type { ServiceOperationalStatus } from '../../../types';
 import { getHighestAlertSeverity } from '../../../utils';
 import { Button, Modal } from '../../ui';
 import './Sidebar.css';
 
-const STATUS_UI_MAP: Record<
-    ServiceOperationalStatus,
-    { label: string; cssClass: string }
-> = {
-    ONLINE: { label: 'Online', cssClass: 'online' },
-    INSTABLE: { label: 'Instável', cssClass: 'instable' },
-    OFFLINE: { label: 'Offline', cssClass: 'offline' },
-    CHECKING: { label: 'Verificando...', cssClass: 'checking' },
+const STATUS_CSS_MAP: Record<ServiceOperationalStatus, string> = {
+    ONLINE: 'online',
+    INSTABLE: 'instable',
+    OFFLINE: 'offline',
+    CHECKING: 'checking',
 };
 
 export function Sidebar() {
+    const { t } = useTranslation('common');
     const { citySlug, cityDisplayName, logoUrl } = useTenant();
     const { session, isCoordinator, login, logout, updatePassword } = useAuth();
     const {
@@ -68,31 +68,30 @@ export function Sidebar() {
     const navItems = [
         {
             path: `/${citySlug}`,
-            label: 'Dashboard',
+            label: t('nav.dashboard'),
             icon: LayoutDashboard,
             end: true,
         },
         {
             path: `/${citySlug}/weather`,
-            label: 'Tempo e Clima',
+            label: t('nav.weather'),
             icon: CloudRain,
             end: false,
         },
         {
             path: `/${citySlug}/maps`,
-            label: 'Mapas de Perigo',
+            label: t('nav.maps'),
             icon: Map,
             end: false,
         },
         {
             path: `/${citySlug}/alerts`,
-            label: 'Alertas',
+            label: t('nav.alerts'),
             icon: ShieldAlert,
             end: false,
         },
     ];
 
-    // Bloqueia o scroll do fundo e permite fechar o drawer com ESC no mobile
     useEffect(() => {
         if (!isMobileDrawerOpen) return;
 
@@ -145,15 +144,15 @@ export function Sidebar() {
             setEmail('');
             setPassword('');
         } catch (error) {
-            if (
-                error instanceof Error &&
-                error.message.includes('pertence ao município')
-            ) {
-                setLoginError(error.message);
-            } else {
+            if (error instanceof WrongCityAccountError) {
                 setLoginError(
-                    'Credenciais inválidas. Verifique seu e-mail e palavra-passe.'
+                    t('auth.wrongCityError', {
+                        accountCity: error.accountCity,
+                        currentCity: error.currentCity,
+                    })
                 );
+            } else {
+                setLoginError(t('auth.invalidCredentials'));
             }
         } finally {
             setIsSubmitting(false);
@@ -171,13 +170,12 @@ export function Sidebar() {
             setNewPassword('');
             setPasswordFeedback({
                 type: 'success',
-                message: 'Senha atualizada e criptografada com sucesso!',
+                message: t('auth.passwordUpdated'),
             });
         } catch {
             setPasswordFeedback({
                 type: 'error',
-                message:
-                    'Senha atual incorreta ou nova senha inválida (mínimo 6 caracteres).',
+                message: t('auth.passwordUpdateError'),
             });
         } finally {
             setIsSubmitting(false);
@@ -191,18 +189,23 @@ export function Sidebar() {
         setPasswordFeedback(null);
     };
 
-    const backendMeta = STATUS_UI_MAP[systemHealth.backendStatus];
-    const anaMeta = STATUS_UI_MAP[systemHealth.anaApiStatus];
+    const backendCssClass = STATUS_CSS_MAP[systemHealth.backendStatus];
+    const backendLabel = t(`health.statuses.${systemHealth.backendStatus}`);
+    const anaCssClass = STATUS_CSS_MAP[systemHealth.anaApiStatus];
+    const anaLabel = t(`health.statuses.${systemHealth.anaApiStatus}`);
+    const healthTooltip = systemHealth.messageKey
+        ? t(systemHealth.messageKey)
+        : systemHealth.message;
+    const activeAlertsTitle = t('nav.activeAlerts', { count: alerts.length });
 
     return (
         <>
-            {/* Barra Superior Mobile (Visível apenas em telas < 768px) */}
             <div className="hg-mobile-topbar">
                 <div className="hg-mobile-brand">
                     <div className="hg-mobile-logo-box">
                         <img
                             src={logoUrl}
-                            alt={`Brasão de ${cityDisplayName}`}
+                            alt={cityDisplayName}
                             className="hg-mobile-logo-img"
                             onError={(e) => {
                                 if (e.currentTarget.src !== defaultLogoFallback) {
@@ -222,7 +225,7 @@ export function Sidebar() {
                         <Link
                             to={`/${citySlug}/alerts`}
                             className={`hg-nav-alert-chip ${highestAlertSeverity.toLowerCase()}`}
-                            title={`${alerts.length} alerta(s) ativo(s)`}
+                            title={activeAlertsTitle}
                         >
                             <span className="hg-nav-alert-dot" />
                             <span className="hg-nav-alert-count">{alerts.length}</span>
@@ -235,14 +238,13 @@ export function Sidebar() {
                         onClick={() => setIsMobileDrawerOpen(true)}
                         aria-expanded={isMobileDrawerOpen}
                         aria-controls="hg-main-sidebar"
-                        aria-label="Abrir menu de navegação"
+                        aria-label={t('nav.openMenu')}
                     >
                         <Menu size={22} />
                     </button>
                 </div>
             </div>
 
-            {/* Overlay Escuro quando o Drawer está aberto no Mobile */}
             {isMobileDrawerOpen && (
                 <div
                     className="hg-sidebar-backdrop"
@@ -251,21 +253,20 @@ export function Sidebar() {
                 />
             )}
 
-            {/* Sidebar Fixa no Desktop / Drawer Deslizante no Mobile */}
             <aside
                 id="hg-main-sidebar"
                 className={`hg-sidebar ${isMobileDrawerOpen ? 'is-drawer-open' : ''}`}
             >
                 <div className="hg-sidebar-header">
                     <div className="hg-sidebar-mobile-close-row">
-            <span className="hg-nav-group-label" style={{ marginBottom: 0 }}>
-              Navegação Institucional
-            </span>
+                        <span className="hg-nav-group-label" style={{ marginBottom: 0 }}>
+                            {t('nav.institutionalNav')}
+                        </span>
                         <button
                             type="button"
                             className="hg-drawer-close-btn"
                             onClick={closeMobileDrawer}
-                            aria-label="Fechar menu de navegação"
+                            aria-label={t('nav.closeMenu')}
                         >
                             <X size={20} />
                         </button>
@@ -274,7 +275,7 @@ export function Sidebar() {
                     <div className="hg-brand-container">
                         <img
                             src={logoUrl}
-                            alt={`Brasão / Logo de ${cityDisplayName}`}
+                            alt={cityDisplayName}
                             className="hg-city-logo"
                             onError={(e) => {
                                 if (e.currentTarget.src !== defaultLogoFallback) {
@@ -289,15 +290,15 @@ export function Sidebar() {
                         to="/"
                         className="hg-state-portal-link"
                         onClick={closeMobileDrawer}
-                        title="Voltar ao Mapa de Santa Catarina"
+                        title={t('nav.statePortalTitle')}
                     >
                         <Compass size={14} />
-                        <span>Mapa de Santa Catarina</span>
+                        <span>{t('nav.statePortal')}</span>
                     </Link>
                 </div>
 
-                <nav className="hg-sidebar-nav" aria-label="Menu Principal">
-                    <span className="hg-nav-group-label">Menu Principal</span>
+                <nav className="hg-sidebar-nav" aria-label={t('nav.mainMenu')}>
+                    <span className="hg-nav-group-label">{t('nav.mainMenu')}</span>
                     <ul className="hg-nav-list">
                         {navItems.map((item) => {
                             const Icon = item.icon;
@@ -321,13 +322,13 @@ export function Sidebar() {
                                         {showAlertBadge && (
                                             <span
                                                 className={`hg-nav-alert-chip ${highestAlertSeverity.toLowerCase()}`}
-                                                title={`${alerts.length} alerta(s) ativo(s)`}
+                                                title={activeAlertsTitle}
                                             >
-                        <span className="hg-nav-alert-dot" />
-                        <span className="hg-nav-alert-count">
-                          {alerts.length}
-                        </span>
-                      </span>
+                                                <span className="hg-nav-alert-dot" />
+                                                <span className="hg-nav-alert-count">
+                                                    {alerts.length}
+                                                </span>
+                                            </span>
                                         )}
                                     </NavLink>
                                 </li>
@@ -337,9 +338,9 @@ export function Sidebar() {
                 </nav>
 
                 <div className="hg-sidebar-footer">
-          <span className="hg-nav-group-label" style={{ marginBottom: 0 }}>
-            Administração
-          </span>
+                    <span className="hg-nav-group-label" style={{ marginBottom: 0 }}>
+                        {t('auth.administration')}
+                    </span>
 
                     {!isCoordinator ? (
                         <button
@@ -352,7 +353,7 @@ export function Sidebar() {
                             }}
                         >
                             <Lock size={16} />
-                            <span>Área do Coordenador</span>
+                            <span>{t('auth.coordinatorArea')}</span>
                         </button>
                     ) : (
                         <div className="hg-coordinator-box">
@@ -361,12 +362,12 @@ export function Sidebar() {
                                     <UserCheck size={18} />
                                 </div>
                                 <div className="hg-coordinator-details">
-                  <span className="hg-coordinator-name" title={session?.name}>
-                    {session?.name}
-                  </span>
+                                    <span className="hg-coordinator-name" title={session?.name}>
+                                        {session?.name}
+                                    </span>
                                     <span className="hg-coordinator-role">
-                    Coordenador • {cityDisplayName}
-                  </span>
+                                        {t('auth.coordinatorRole', { city: cityDisplayName })}
+                                    </span>
                                 </div>
                             </div>
 
@@ -379,31 +380,28 @@ export function Sidebar() {
                                         closeMobileDrawer();
                                         setShowPasswordModal(true);
                                     }}
-                                    title="Alterar Senha"
+                                    title={t('auth.changePasswordTitle')}
                                 >
-                                    <KeyRound size={14} /> Senha
+                                    <KeyRound size={14} /> {t('auth.passwordButton')}
                                 </button>
                                 <button
                                     type="button"
                                     className="hg-sidebar-action-btn danger"
                                     onClick={logout}
-                                    title="Encerrar Sessão"
+                                    title={t('auth.logoutTitle')}
                                 >
-                                    <LogOut size={14} /> Sair
+                                    <LogOut size={14} /> {t('auth.logoutButton')}
                                 </button>
                             </div>
                         </div>
                     )}
 
-                    <div
-                        className="hg-system-status-card"
-                        title={systemHealth.message}
-                    >
+                    <div className="hg-system-status-card" title={healthTooltip}>
                         <div className="hg-status-card-header">
-              <span className="hg-status-card-title">
-                <Activity size={13} />
-                Diagnóstico de Rede
-              </span>
+                            <span className="hg-status-card-title">
+                                <Activity size={13} />
+                                {t('health.title')}
+                            </span>
 
                             <button
                                 type="button"
@@ -412,8 +410,8 @@ export function Sidebar() {
                                 }`}
                                 onClick={handleManualHealthCheck}
                                 disabled={isCheckingHealth}
-                                title="Verificar status dos serviços agora"
-                                aria-label="Verificar status dos serviços agora"
+                                title={t('health.refreshTitle')}
+                                aria-label={t('health.refreshTitle')}
                             >
                                 <RefreshCw size={13} />
                             </button>
@@ -421,31 +419,31 @@ export function Sidebar() {
 
                         <div className="hg-status-rows">
                             <div className="hg-status-row">
-                <span className="hg-status-service-name">
-                  <Server size={14} />
-                  Sistema
-                </span>
-                                <span className={`hg-status-pill ${backendMeta.cssClass}`}>
-                  <span>{backendMeta.label}</span>
-                  <span className={`hg-status-dot ${backendMeta.cssClass}`} />
-                </span>
+                                <span className="hg-status-service-name">
+                                    <Server size={14} />
+                                    {t('health.system')}
+                                </span>
+                                <span className={`hg-status-pill ${backendCssClass}`}>
+                                    <span>{backendLabel}</span>
+                                    <span className={`hg-status-dot ${backendCssClass}`} />
+                                </span>
                             </div>
 
                             <div className="hg-status-row">
-                <span className="hg-status-service-name">
-                  <Radio size={14} />
-                  API da ANA
-                </span>
-                                <span className={`hg-status-pill ${anaMeta.cssClass}`}>
-                  {systemHealth.anaLatencyMs !== null &&
-                      systemHealth.anaApiStatus !== 'OFFLINE' && (
-                          <span className="hg-status-latency">
-                        ({systemHealth.anaLatencyMs}ms)
-                      </span>
-                      )}
-                                    <span>{anaMeta.label}</span>
-                  <span className={`hg-status-dot ${anaMeta.cssClass}`} />
-                </span>
+                                <span className="hg-status-service-name">
+                                    <Radio size={14} />
+                                    {t('health.anaApi')}
+                                </span>
+                                <span className={`hg-status-pill ${anaCssClass}`}>
+                                    {systemHealth.anaLatencyMs !== null &&
+                                        systemHealth.anaApiStatus !== 'OFFLINE' && (
+                                            <span className="hg-status-latency">
+                                                ({systemHealth.anaLatencyMs}ms)
+                                            </span>
+                                        )}
+                                    <span>{anaLabel}</span>
+                                    <span className={`hg-status-dot ${anaCssClass}`} />
+                                </span>
                             </div>
                         </div>
 
@@ -459,19 +457,19 @@ export function Sidebar() {
                                 disabled={isCheckingHealth || !isCoordinator}
                                 title={
                                     systemHealth.simulatedOutage
-                                        ? 'Restaurar comunicação normal com a API da ANA'
-                                        : 'Simular queda da API da ANA para testar modo de contingência'
+                                        ? t('health.restoreOutageTitle')
+                                        : t('health.simulateOutageTitle')
                                 }
                             >
                                 {systemHealth.simulatedOutage ? (
                                     <>
                                         <RotateCcw size={13} />
-                                        <span>Restaurar Conexão ANA</span>
+                                        <span>{t('health.restoreOutage')}</span>
                                     </>
                                 ) : (
                                     <>
                                         <WifiOff size={13} />
-                                        <span>Simular Falha da ANA</span>
+                                        <span>{t('health.simulateOutage')}</span>
                                     </>
                                 )}
                             </button>
@@ -483,7 +481,7 @@ export function Sidebar() {
             <Modal
                 isOpen={showLoginModal}
                 onClose={() => setShowLoginModal(false)}
-                title={`Acesso Restrito - ${cityDisplayName}`}
+                title={t('auth.loginModalTitle', { city: cityDisplayName })}
             >
                 <form onSubmit={handleLogin} className="hg-form">
                     {loginError && (
@@ -491,19 +489,19 @@ export function Sidebar() {
                     )}
 
                     <div className="hg-form-group">
-                        <label htmlFor="coord-email">E-mail Institucional</label>
+                        <label htmlFor="coord-email">{t('auth.emailLabel')}</label>
                         <input
                             id="coord-email"
                             type="email"
                             value={email}
                             onChange={(e) => setEmail(e.target.value)}
-                            placeholder="ex: operador.demo@hydroguard.sc"
+                            placeholder={t('auth.emailPlaceholder')}
                             required
                         />
                     </div>
 
                     <div className="hg-form-group">
-                        <label htmlFor="coord-password">Palavra-passe</label>
+                        <label htmlFor="coord-password">{t('auth.passwordLabel')}</label>
                         <input
                             id="coord-password"
                             type="password"
@@ -521,7 +519,7 @@ export function Sidebar() {
                         fullWidth
                         disabled={isSubmitting}
                     >
-                        {isSubmitting ? 'Autenticando...' : 'Entrar no Sistema'}
+                        {isSubmitting ? t('auth.authenticating') : t('auth.signIn')}
                     </Button>
                 </form>
             </Modal>
@@ -529,7 +527,7 @@ export function Sidebar() {
             <Modal
                 isOpen={showPasswordModal}
                 onClose={closePasswordModal}
-                title="Alterar Senha do Coordenador"
+                title={t('auth.changePasswordModalTitle')}
             >
                 <form onSubmit={handleChangePassword} className="hg-form">
                     {passwordFeedback && (
@@ -539,7 +537,9 @@ export function Sidebar() {
                     )}
 
                     <div className="hg-form-group">
-                        <label htmlFor="current-password">Senha Atual</label>
+                        <label htmlFor="current-password">
+                            {t('auth.currentPasswordLabel')}
+                        </label>
                         <input
                             id="current-password"
                             type="password"
@@ -550,9 +550,7 @@ export function Sidebar() {
                     </div>
 
                     <div className="hg-form-group">
-                        <label htmlFor="new-password">
-                            Nova Senha (mínimo 6 caracteres)
-                        </label>
+                        <label htmlFor="new-password">{t('auth.newPasswordLabel')}</label>
                         <input
                             id="new-password"
                             type="password"
@@ -570,7 +568,7 @@ export function Sidebar() {
                         fullWidth
                         disabled={isSubmitting}
                     >
-                        {isSubmitting ? 'Criptografando...' : 'Atualizar Senha'}
+                        {isSubmitting ? t('auth.encrypting') : t('auth.updatePassword')}
                     </Button>
                 </form>
             </Modal>

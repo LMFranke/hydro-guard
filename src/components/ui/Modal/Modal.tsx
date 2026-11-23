@@ -1,6 +1,7 @@
 import { useEffect, useId, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import './Modal.css';
 
 export interface ModalProps {
@@ -12,6 +13,7 @@ export interface ModalProps {
 
 export function Modal({ isOpen, onClose, title, children }: ModalProps) {
     const titleId = useId();
+    const { t } = useTranslation('common');
 
     useEffect(() => {
         if (!isOpen) return;
@@ -53,7 +55,8 @@ export function Modal({ isOpen, onClose, title, children }: ModalProps) {
                         type="button"
                         className="hg-modal-close-btn"
                         onClick={onClose}
-                        aria-label="Fechar janela"
+                        aria-label={t('modal.close')}
+                        title={t('modal.close')}
                     >
                         <X size={20} />
                     </button>

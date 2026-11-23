@@ -1,3 +1,4 @@
+import i18n from '../../i18n';
 import type {
     AlertData,
     AlertLifecycleStatus,
@@ -5,8 +6,6 @@ import type {
     CreateAlertInput,
 } from '../../types';
 import { formatAlertIssuedAt } from '../../utils';
-
-const DEFAULT_INSTRUCTION = 'Siga as orientações oficiais da Defesa Civil.';
 
 function resolveLifecycleStatus(dto: BackendAlertDTO): AlertLifecycleStatus {
     if (dto.lifecycleStatus) {
@@ -35,6 +34,8 @@ export function mapBackendAlertToUi(dto: BackendAlertDTO): AlertData {
         !Number.isNaN(dto.latitude) &&
         !Number.isNaN(dto.longitude);
 
+    const updatedIso = dto.updatedAt ?? dto.createdAt;
+
     return {
         id: dto.id,
         title: dto.title,
@@ -44,12 +45,17 @@ export function mapBackendAlertToUi(dto: BackendAlertDTO): AlertData {
         instructions:
             parsedInstructions.length > 0
                 ? parsedInstructions
-                : [DEFAULT_INSTRUCTION],
-        source: dto.source?.trim() || 'Defesa Civil Municipal',
+                : [i18n.t('defaults.alertInstruction', { ns: 'common' })],
+        source:
+            dto.source?.trim() || i18n.t('defaults.civilDefense', { ns: 'common' }),
         issuedAt: formatAlertIssuedAt(dto.createdAt),
-        updatedAt: formatAlertIssuedAt(dto.updatedAt ?? dto.createdAt),
+        updatedAt: formatAlertIssuedAt(updatedIso),
         expiresAt: dto.expiresAt ? formatAlertIssuedAt(dto.expiresAt) : null,
         closedAt: dto.closedAt ? formatAlertIssuedAt(dto.closedAt) : null,
+        createdAtIso: dto.createdAt,
+        updatedAtIso: updatedIso,
+        expiresAtIso: dto.expiresAt ?? null,
+        closedAtIso: dto.closedAt ?? null,
         lifecycleStatus: resolveLifecycleStatus(dto),
         coordinates: hasValidCoords ? [dto.latitude!, dto.longitude!] : null,
     };
@@ -68,7 +74,7 @@ export function mapCreateAlertInputToPayload(input: CreateAlertInput) {
         safetyGuidelines:
             cleanInstructions.length > 0
                 ? cleanInstructions.join('\n')
-                : DEFAULT_INSTRUCTION,
+                : i18n.t('defaults.alertInstruction', { ns: 'common' }),
         source: input.source?.trim() || undefined,
         validityHours: input.validityHours ?? 12,
         latitude: input.coordinates ? input.coordinates[0] : undefined,

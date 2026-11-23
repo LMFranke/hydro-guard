@@ -1,0 +1,170 @@
+{
+  "language": {
+    "label": "Language",
+    "selectAria": "Select interface language"
+  },
+  "nav": {
+    "mainMenu": "Main Menu",
+    "institutionalNav": "Institutional Navigation",
+    "dashboard": "Dashboard",
+    "weather": "Weather & Climate",
+    "maps": "Hazard Maps",
+    "alerts": "Alerts",
+    "statePortal": "Santa Catarina Map",
+    "statePortalTitle": "Back to Santa Catarina State Map",
+    "openMenu": "Open navigation menu",
+    "closeMenu": "Close navigation menu",
+    "activeAlerts_one": "{{count}} active alert",
+    "activeAlerts_other": "{{count}} active alerts"
+  },
+  "header": {
+    "title": "Monitoring Dashboard",
+    "cityStatus": "City Status:"
+  },
+  "status": {
+    "city": {
+      "NORMAL": "Normal",
+      "WARNING": "Watch",
+      "ALERT": "Warning",
+      "CRITICAL": "Emergency",
+      "UNAVAILABLE": "Data Unavailable",
+      "STALE": "Outdated Reading"
+    },
+    "river": {
+      "CRITICAL": "CRITICAL",
+      "WARNING": "WATCH",
+      "NORMAL": "NORMAL",
+      "BELOW": "BELOW"
+    },
+    "alertSeverity": {
+      "CRITICAL": "CRITICAL",
+      "WARNING": "WARNING",
+      "WATCH": "WATCH"
+    },
+    "forecastSeverity": {
+      "NORMAL": "No Risk",
+      "WATCH": "Watch",
+      "WARNING": "Warning",
+      "DANGER": "Emergency"
+    },
+    "riskLevel": {
+      "HIGH": "High",
+      "MEDIUM": "Medium",
+      "LOW": "Low"
+    }
+  },
+  "health": {
+    "title": "Network Diagnostics",
+    "refreshTitle": "Check service status now",
+    "system": "System",
+    "anaApi": "ANA API",
+    "statuses": {
+      "ONLINE": "Online",
+      "INSTABLE": "Unstable",
+      "OFFLINE": "Offline",
+      "CHECKING": "Checking..."
+    },
+    "simulateOutage": "Simulate ANA Outage",
+    "simulateOutageTitle": "Simulate an ANA API outage to test contingency mode",
+    "restoreOutage": "Restore ANA Connection",
+    "restoreOutageTitle": "Restore normal communication with the ANA API",
+    "messages": {
+      "checking": "Checking service connectivity...",
+      "backendOffline": "Backend server is currently unreachable.",
+      "anaNoRecentReadings": "ANA API is connected, but no recent station readings are available.",
+      "diagnosticUnavailable": "Diagnostics endpoint is unavailable.",
+      "backendUnreachable": "Backend server is unreachable."
+    }
+  },
+  "auth": {
+    "administration": "Administration",
+    "coordinatorArea": "Coordinator Area",
+    "coordinatorRole": "Coordinator • {{city}}",
+    "passwordButton": "Password",
+    "changePasswordTitle": "Change Password",
+    "logoutButton": "Sign Out",
+    "logoutTitle": "End Session",
+    "loginModalTitle": "Restricted Access - {{city}}",
+    "emailLabel": "Institutional Email",
+    "emailPlaceholder": "e.g., operador.demo@hydroguard.sc",
+    "passwordLabel": "Password",
+    "authenticating": "Authenticating...",
+    "signIn": "Sign In",
+    "invalidCredentials": "Invalid credentials. Check your email and password.",
+    "wrongCityError": "This account belongs to the municipality of \"{{accountCity}}\", not \"{{currentCity}}\".",
+    "changePasswordModalTitle": "Change Coordinator Password",
+    "currentPasswordLabel": "Current Password",
+    "newPasswordLabel": "New Password (at least 6 characters)",
+    "encrypting": "Encrypting...",
+    "updatePassword": "Update Password",
+    "passwordUpdated": "Password updated and encrypted successfully!",
+    "passwordUpdateError": "Incorrect current password or invalid new password (minimum 6 characters).",
+    "sessionRequired": "Coordinator session required.",
+    "invalidSession": "Invalid session. Please sign in again."
+  },
+  "footer": {
+    "civilDefenseTitle": "Civil Defense",
+    "integratedSystem": "Integrated Monitoring and Alert System.",
+    "citizenProtection": "Civil Protection and Safety for {{city}}.",
+    "emergencyTitle": "Emergency",
+    "civilDefensePhone": "Civil Defense",
+    "firefighters": "Fire Department",
+    "militaryPolice": "Military Police",
+    "contactTitle": "Contact & Links",
+    "linksAria": "Footer institutional links",
+    "cityHallPortal": "City Hall Portal",
+    "contingencyPlan": "Contingency Plan",
+    "copyright": "© {{year}} Civil Defense of {{city}}. All rights reserved."
+  },
+  "dates": {
+    "unavailable": "Time unavailable",
+    "at": "at",
+    "weekdays": {
+      "0": "Sunday",
+      "1": "Monday",
+      "2": "Tuesday",
+      "3": "Wednesday",
+      "4": "Thursday",
+      "5": "Friday",
+      "6": "Saturday"
+    }
+  },
+  "modal": {
+    "close": "Close dialog"
+  },
+  "tenant": {
+    "notIntegrated": "The municipality \"{{citySlug}}\" is not integrated into the state platform.",
+    "documentTitle": "HydroGuard | Civil Defense of {{name}} - {{state}}",
+    "defaultDocumentTitle": "HydroGuard | Monitoring and Civil Defense"
+  },
+  "defaults": {
+    "civilDefense": "Municipal Civil Defense",
+    "alertInstruction": "Follow official Civil Defense safety guidelines.",
+    "monitoredRiver": "Monitored River",
+    "urbanRainGauge": "Urban Rain Gauge",
+    "anaSource": "National Water Agency (ANA - HidroWeb)",
+    "stationTag": "Station #{{code}}"
+  },
+  "quota": {
+    "NORMAL": "Normal",
+    "OBSERVATION": "Observation",
+    "ATTENTION": "Watch",
+    "ALERT": "Warning",
+    "MAX_ALERT": "Maximum Alert",
+    "rangeBetween": "from {{min}}m to {{max}}m",
+    "rangeAbove": "above {{min}}m"
+  },
+  "bulletin": {
+    "header": {
+      "CRITICAL": "*CRITICAL ALERT - CIVIL DEFENSE*",
+      "WARNING": "*WARNING NOTICE - CIVIL DEFENSE*",
+      "WATCH": "*WATCH NOTICE - CIVIL DEFENSE*"
+    },
+    "occurrence": "Event",
+    "affectedRegion": "Affected Area",
+    "issuedAt": "Issued at",
+    "description": "Description",
+    "guidelines": "Safety Guidelines",
+    "footer": "Real-time monitoring via HydroGuard ({{city}})"
+  }
+}

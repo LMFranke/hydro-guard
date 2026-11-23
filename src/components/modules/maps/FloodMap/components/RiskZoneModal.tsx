@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react';
+import { useTranslation } from 'react-i18next';
 import type {
     MapLayer,
     RiskLevel,
@@ -29,6 +30,7 @@ function RiskZoneForm({
                           defaultLayer,
                           onSubmitZone,
                       }: RiskZoneFormProps) {
+    const { t } = useTranslation('maps');
     const [name, setName] = useState(editingZone?.name ?? '');
     const [zoneType, setZoneType] = useState<MapLayer>(
         editingZone?.zoneType ?? defaultLayer
@@ -67,9 +69,7 @@ function RiskZoneForm({
                 editingZone?.id ?? null
             );
         } catch {
-            setFormError(
-                'Erro ao salvar área de risco. Verifique os dados informados e a sua sessão.'
-            );
+            setFormError(t('riskZoneModal.saveError'));
         } finally {
             setIsSaving(false);
         }
@@ -80,47 +80,49 @@ function RiskZoneForm({
             {formError && <div className="hg-alert-banner error">{formError}</div>}
 
             <div className="hg-form-group">
-                <label htmlFor="zone-name">Nome / Localidade</label>
+                <label htmlFor="zone-name">{t('riskZoneModal.nameLabel')}</label>
                 <input
                     id="zone-name"
                     type="text"
                     value={name}
                     onChange={(e) => setName(e.target.value)}
-                    placeholder="Ex: Morro do Ipiranga / Rua XV"
+                    placeholder={t('riskZoneModal.namePlaceholder')}
                     required
                 />
             </div>
 
             <div className="hg-form-row-2">
                 <div className="hg-form-group">
-                    <label htmlFor="zone-type">Tipo de Ocorrência</label>
+                    <label htmlFor="zone-type">{t('riskZoneModal.typeLabel')}</label>
                     <select
                         id="zone-type"
                         value={zoneType}
                         onChange={(e) => setZoneType(e.target.value as MapLayer)}
                     >
-                        <option value="FLOOD">Inundação / Alagamento</option>
-                        <option value="LANDSLIDE">Desabamento / Encosta</option>
+                        <option value="FLOOD">{t('riskZoneModal.typeFlood')}</option>
+                        <option value="LANDSLIDE">
+                            {t('riskZoneModal.typeLandslide')}
+                        </option>
                     </select>
                 </div>
 
                 <div className="hg-form-group">
-                    <label htmlFor="zone-level">Grau de Risco</label>
+                    <label htmlFor="zone-level">{t('riskZoneModal.levelLabel')}</label>
                     <select
                         id="zone-level"
                         value={level}
                         onChange={(e) => setLevel(e.target.value as RiskLevel)}
                     >
-                        <option value="LOW">Baixo</option>
-                        <option value="MEDIUM">Médio</option>
-                        <option value="HIGH">Alto</option>
+                        <option value="LOW">{t('riskZoneModal.levelLow')}</option>
+                        <option value="MEDIUM">{t('riskZoneModal.levelMedium')}</option>
+                        <option value="HIGH">{t('riskZoneModal.levelHigh')}</option>
                     </select>
                 </div>
             </div>
 
             <div className="hg-form-row-coords">
                 <div className="hg-form-group">
-                    <label htmlFor="zone-lat">Latitude</label>
+                    <label htmlFor="zone-lat">{t('riskZoneModal.latLabel')}</label>
                     <input
                         id="zone-lat"
                         type="number"
@@ -132,7 +134,7 @@ function RiskZoneForm({
                 </div>
 
                 <div className="hg-form-group">
-                    <label htmlFor="zone-lng">Longitude</label>
+                    <label htmlFor="zone-lng">{t('riskZoneModal.lngLabel')}</label>
                     <input
                         id="zone-lng"
                         type="number"
@@ -144,7 +146,7 @@ function RiskZoneForm({
                 </div>
 
                 <div className="hg-form-group">
-                    <label htmlFor="zone-radius">Raio (m)</label>
+                    <label htmlFor="zone-radius">{t('riskZoneModal.radiusLabel')}</label>
                     <input
                         id="zone-radius"
                         type="number"
@@ -158,13 +160,15 @@ function RiskZoneForm({
             </div>
 
             <div className="hg-form-group">
-                <label htmlFor="zone-desc">Descrição Técnica</label>
+                <label htmlFor="zone-desc">
+                    {t('riskZoneModal.descriptionLabel')}
+                </label>
                 <textarea
                     id="zone-desc"
                     value={description}
                     onChange={(e) => setDescription(e.target.value)}
                     rows={3}
-                    placeholder="Descreva o histórico ou vulnerabilidade do local..."
+                    placeholder={t('riskZoneModal.descriptionPlaceholder')}
                     required
                 />
             </div>
@@ -177,10 +181,10 @@ function RiskZoneForm({
                 disabled={isSaving}
             >
                 {isSaving
-                    ? 'Salvando...'
+                    ? t('riskZoneModal.saving')
                     : editingZone
-                        ? 'Salvar Alterações'
-                        : 'Cadastrar Área'}
+                        ? t('riskZoneModal.saveChanges')
+                        : t('riskZoneModal.createZone')}
             </Button>
         </form>
     );
@@ -194,13 +198,18 @@ export function RiskZoneModal({
                                   onClose,
                                   onSubmitZone,
                               }: RiskZoneModalProps) {
+    const { t } = useTranslation('maps');
     const formResetKey = `${editingZone?.id ?? 'new'}-${defaultCoordinates[0]}-${defaultCoordinates[1]}-${defaultLayer}`;
 
     return (
         <Modal
             isOpen={isOpen}
             onClose={onClose}
-            title={editingZone ? 'Editar Área de Risco' : 'Adicionar Área de Risco'}
+            title={
+                editingZone
+                    ? t('riskZoneModal.editTitle')
+                    : t('riskZoneModal.addTitle')
+            }
         >
             <RiskZoneForm
                 key={formResetKey}

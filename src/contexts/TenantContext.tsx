@@ -1,6 +1,8 @@
 import { useState, useEffect, useMemo, type ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
 import defaultLogoFallback from '../assets/favicon.svg';
 import { APP_CONFIG } from '../config/env';
+import i18n from '../i18n';
 import { fetchCityTenant } from '../services';
 import type { CityTenant } from '../types';
 import {
@@ -29,11 +31,11 @@ function findInitialCachedTenant(slug: string): CityTenant | null {
             return found;
         }
     }
-
     return null;
 }
 
 export function TenantProvider({ citySlug, children }: TenantProviderProps) {
+    const { t } = useTranslation('common');
     const [tenant, setTenant] = useState<CityTenant | null>(() =>
         findInitialCachedTenant(citySlug)
     );
@@ -43,9 +45,16 @@ export function TenantProvider({ citySlug, children }: TenantProviderProps) {
     const [tenantError, setTenantError] = useState<string | null>(null);
 
     useEffect(() => {
-        let isMounted = true;
+        applyTenantBranding(tenant);
+        document.title = tenant
+            ? t('tenant.documentTitle', { name: tenant.name, state: tenant.state })
+            : t('tenant.defaultDocumentTitle');
+    }, [tenant, t]);
 
+    useEffect(() => {
+        let isMounted = true;
         const cached = readCache<CityTenant>(`tenant_${citySlug}`);
+
         if (cached) {
             applyTenantBranding(cached.data);
         }
@@ -54,7 +63,6 @@ export function TenantProvider({ citySlug, children }: TenantProviderProps) {
             try {
                 const data = await fetchCityTenant(citySlug);
                 if (!isMounted) return;
-
                 setTenant(data);
                 setTenantError(null);
                 writeCache(`tenant_${citySlug}`, data, CACHE_TTL.TENANT_MS);
@@ -67,7 +75,7 @@ export function TenantProvider({ citySlug, children }: TenantProviderProps) {
                 if (!isMounted) return;
                 if (!cached) {
                     setTenantError(
-                        `O município "${citySlug}" não está integrado à plataforma estadual.`
+                        i18n.t('tenant.notIntegrated', { ns: 'common', citySlug })
                     );
                     applyTenantBranding(null);
                 }
@@ -87,17 +95,14 @@ export function TenantProvider({ citySlug, children }: TenantProviderProps) {
 
     const value = useMemo<TenantContextValue>(() => {
         const cityDisplayName = formatCityDisplayName(tenant);
-
         const bannerUrl =
             tenant?.bannerUrl && tenant.bannerUrl.trim() !== ''
                 ? tenant.bannerUrl.trim()
                 : null;
-
         const logoUrl =
             tenant?.logoUrl && tenant.logoUrl.trim() !== ''
                 ? tenant.logoUrl.trim()
                 : defaultLogoFallback;
-
         const coordinates: [number, number] = [
             tenant?.mapLat ?? APP_CONFIG.FALLBACK_TENANT.LAT,
             tenant?.mapLng ?? APP_CONFIG.FALLBACK_TENANT.LNG,

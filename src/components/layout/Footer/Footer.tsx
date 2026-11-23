@@ -1,42 +1,45 @@
-import { APP_CONFIG } from '../../../config/env';
+import { useTranslation } from 'react-i18next';
 import { useTenant } from '../../../contexts';
 import './Footer.css';
 
 export function Footer() {
+    const { t } = useTranslation('common');
     const { tenant, cityDisplayName } = useTenant();
     const currentYear = new Date().getFullYear();
 
     return (
         <footer className="hg-footer">
             <div className="hg-footer-content">
-                <section className="hg-footer-section">
-                    <h3 className="hg-footer-title">Defesa Civil</h3>
-                    <p>Sistema Integrado de Monitorização e Alerta.</p>
-                    <p>Proteção e Defesa do Cidadão de {cityDisplayName}.</p>
+                <div className="hg-footer-section">
+                    <h4 className="hg-footer-title">{t('footer.civilDefenseTitle')}</h4>
+                    <p>{t('footer.integratedSystem')}</p>
+                    <p>{t('footer.citizenProtection', { city: cityDisplayName })}</p>
                     {tenant?.address && <p>{tenant.address}</p>}
-                </section>
+                </div>
 
-                <section className="hg-footer-section">
-                    <h3 className="hg-footer-title">Emergência</h3>
+                <div className="hg-footer-section">
+                    <h4 className="hg-footer-title">{t('footer.emergencyTitle')}</h4>
                     <ul className="hg-footer-links">
                         <li>
               <span className="hg-phone-number">
-                {tenant?.phone || APP_CONFIG.FALLBACK_TENANT.EMERGENCY_PHONE}
+                {tenant?.phone ? `${tenant.phone} / 199` : '199'}
               </span>{' '}
-                            - Defesa Civil
+                            - {t('footer.civilDefensePhone')}
                         </li>
                         <li>
-                            <span className="hg-phone-number">193</span> - Corpo de Bombeiros
+                            <span className="hg-phone-number">193</span> -{' '}
+                            {t('footer.firefighters')}
                         </li>
                         <li>
-                            <span className="hg-phone-number">190</span> - Polícia Militar
+                            <span className="hg-phone-number">190</span> -{' '}
+                            {t('footer.militaryPolice')}
                         </li>
                     </ul>
-                </section>
+                </div>
 
-                <section className="hg-footer-section">
-                    <h3 className="hg-footer-title">Contato e Links</h3>
-                    <nav aria-label="Links institucionais do rodapé">
+                <div className="hg-footer-section">
+                    <h4 className="hg-footer-title">{t('footer.contactTitle')}</h4>
+                    <nav aria-label={t('footer.linksAria')}>
                         <ul className="hg-footer-links">
                             {tenant?.email && (
                                 <li>
@@ -44,20 +47,22 @@ export function Footer() {
                                 </li>
                             )}
                             <li>
-                                <a href="#prefeitura">Portal da Prefeitura</a>
+                                <a href="#portal-prefeitura">{t('footer.cityHallPortal')}</a>
                             </li>
                             <li>
-                                <a href="#contingencia">Plano de Contingência</a>
+                                <a href="#plano-contingencia">{t('footer.contingencyPlan')}</a>
                             </li>
                         </ul>
                     </nav>
-                </section>
+                </div>
             </div>
 
             <div className="hg-footer-bottom">
                 <p>
-                    &copy; {currentYear} Defesa Civil de {cityDisplayName}. Todos os
-                    direitos reservados.
+                    {t('footer.copyright', {
+                        year: currentYear,
+                        city: cityDisplayName,
+                    })}
                 </p>
             </div>
         </footer>

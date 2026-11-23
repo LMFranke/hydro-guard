@@ -1,6 +1,10 @@
+import { useTranslation } from 'react-i18next';
 import { Circle, CircleMarker, Popup, Tooltip } from 'react-leaflet';
 import type { AlertData, OfficialAlertSeverity } from '../../../../../types';
-import { OFFICIAL_ALERT_SEVERITY_LABELS } from '../../../../../utils';
+import {
+    formatAlertIssuedAt,
+    getOfficialAlertSeverityLabel,
+} from '../../../../../utils';
 import { Badge, type BadgeVariant } from '../../../../ui';
 
 interface ActiveAlertsMapLayerProps {
@@ -18,6 +22,8 @@ export function ActiveAlertsMapLayer({
                                          alerts,
                                          cityCenter,
                                      }: ActiveAlertsMapLayerProps) {
+    const { t } = useTranslation(['maps', 'common']);
+
     if (alerts.length === 0) return null;
 
     return (
@@ -30,6 +36,9 @@ export function ActiveAlertsMapLayer({
                 const color = ALERT_MARKER_COLOR[alertItem.severity];
                 const badgeVariant =
                     alertItem.severity.toLowerCase() as BadgeVariant;
+                const expiresAtLabel = alertItem.expiresAtIso
+                    ? formatAlertIssuedAt(alertItem.expiresAtIso)
+                    : alertItem.expiresAt;
 
                 return (
                     <div key={alertItem.id}>
@@ -56,7 +65,12 @@ export function ActiveAlertsMapLayer({
                             }}
                         >
                             <Tooltip direction="top" offset={[0, -8]}>
-                                <strong>ALERTA ATIVO: {alertItem.title}</strong> ({alertItem.region})
+                                <strong>
+                                    {t('maps:alertsLayer.tooltipPrefix', {
+                                        title: alertItem.title,
+                                    })}
+                                </strong>{' '}
+                                ({alertItem.region})
                             </Tooltip>
 
                             <Popup>
@@ -64,19 +78,28 @@ export function ActiveAlertsMapLayer({
                                     <strong>{alertItem.title}</strong>
                                     <div>
                                         <Badge variant={badgeVariant}>
-                                            Alerta {OFFICIAL_ALERT_SEVERITY_LABELS[alertItem.severity]}
+                                            {t('maps:alertsLayer.badgePrefix', {
+                                                severity: getOfficialAlertSeverityLabel(
+                                                    alertItem.severity
+                                                ),
+                                            })}
                                         </Badge>
                                     </div>
                                     <p>
-                                        <strong>Área Afetada:</strong> {alertItem.region}
+                                        <strong>{t('maps:alertsLayer.affectedArea')}</strong>{' '}
+                                        {alertItem.region}
                                     </p>
                                     <p>{alertItem.description}</p>
                                     <span className="hg-station-popup-meta">
-                    Origem: {alertItem.source}
+                    {t('maps:alertsLayer.source', {
+                        source: alertItem.source,
+                    })}
                   </span>
-                                    {alertItem.expiresAt && (
+                                    {expiresAtLabel && (
                                         <span className="hg-station-popup-meta">
-                      Válido até: {alertItem.expiresAt}
+                      {t('maps:alertsLayer.validUntil', {
+                          date: expiresAtLabel,
+                      })}
                     </span>
                                     )}
                                 </div>

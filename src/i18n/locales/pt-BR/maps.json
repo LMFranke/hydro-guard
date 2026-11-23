@@ -1,0 +1,128 @@
+{
+  "header": {
+    "title": "Mapeamento de Áreas de Risco e Simulador de Cotas",
+    "subtitle": "Visualização por satélite de pontos críticos, sensores da ANA e simulação de inundação em {{city}}.",
+    "pickLocationActive": "Clique no Mapa para Marcar...",
+    "pickLocation": "Marcar Ponto no Mapa",
+    "newRiskZone": "Nova Área de Risco",
+    "confirmDeleteZone": "Deseja realmente remover esta área de risco?",
+    "minimizeMapTitle": "Reduzir Mapa (Esc)",
+    "maximizeMapTitle": "Expandir Mapa",
+    "minimizeMapAria": "Reduzir Mapa",
+    "maximizeMapAria": "Expandir Mapa em Tela Cheia"
+  },
+  "fallbackStation": {
+    "riverName": "Bacia Hidrográfica ({{city}})",
+    "stationName": "Referência Topográfica Local (Sem Leitura ANA)",
+    "displayLabel": "Referência Local ({{city}})"
+  },
+  "controls": {
+    "floods": "Inundações ({{count}})",
+    "landslides": "Desabamentos ({{count}})",
+    "simulator": "Simulador de Cota",
+    "stations": "Estações ({{count}})"
+  },
+  "legend": {
+    "simulationTitle": "COTAS DE INUNDAÇÃO",
+    "defaultTitle": "LEGENDA",
+    "riskLevel": "Risco {{level}}",
+    "anaStation": "Estação ANA"
+  },
+  "simulationBar": {
+    "regionAria": "Controles da Simulação Ilustrativa de Cota",
+    "disclaimerPrefix": "SIMULAÇÃO TOPOGRÁFICA ILUSTRATIVA:",
+    "disclaimerBody": "Calculada via modelo HAND sobre relevo de satélite (AWS Terrarium DEM / SRTM 30m) e malha OpenStreetMap. Não constitui previsão hidrológica oficial validada.",
+    "selectStationAria": "Selecionar estação de referência para simulação",
+    "realLevelNow": "Nível real agora (ANA):",
+    "maxAlert": "Alerta Máx: {{value}}m",
+    "syncedWithCurrent": "Sincronizado com nível atual",
+    "deltaVsCurrent": "{{sign}}{{delta}}m vs. atual",
+    "levelLabel": "Nível (metros):",
+    "simulatedLevelAria": "Nível simulado em metros",
+    "resetTitle": "Voltar o simulador para a leitura real da estação agora",
+    "currentLevelButton": "Nível Atual"
+  },
+  "streetSearch": {
+    "placeholder": "Digite uma rua de {{city}}...",
+    "inputAria": "Pesquisar cota de inundação de uma rua em {{city}}",
+    "clearTitle": "Limpar pesquisa",
+    "clearAria": "Limpar pesquisa de rua",
+    "noResults": "Nenhuma via mapeada encontrada para \"{{query}}\".",
+    "criticalQuota": "Cota crítica: {{value}}m",
+    "safeTag": "Segura",
+    "urbanZone": "Zona Urbana",
+    "distanceToRiver": "{{meters}}m do rio",
+    "closeDiagTitle": "Fechar diagnóstico da via",
+    "floodQuotaLabel": "Cota de Alagamento",
+    "waterDepthLabel": "Lâmina na Via Agora",
+    "safetyMarginLabel": "Margem de Segurança",
+    "floodedValue": "+{{depth}}m (Alagada)",
+    "safeMarginValue": "{{margin}}m livre",
+    "jumpToQuota": "Simular Cota desta Via ({{value}}m)"
+  },
+  "impactedStreets": {
+    "panelAria": "Vias Atingidas na Cota Simulada",
+    "title": "Vias Atingidas",
+    "simulatedQuota": "Cota simulada:",
+    "expandTitle": "Expandir lista de ruas",
+    "collapseTitle": "Recolher painel",
+    "criticalCount_one": "{{count}} Crítica (≥1m)",
+    "criticalCount_other": "{{count}} Críticas (≥1m)",
+    "warningCount_one": "{{count}} Moderada",
+    "warningCount_other": "{{count}} Moderadas",
+    "loading": "Mapeando altimetria das vias do município...",
+    "emptyTitle": "Nenhuma via alagada nesta cota",
+    "emptyBody": "Aumente o nível no controle deslizante para simular o avanço da água sobre as ruas.",
+    "floodsAt": "Inunda aos {{value}}m",
+    "focus": "Focar"
+  },
+  "simulationLayer": {
+    "loadingPill": "Calculando malha topográfica e cotas das vias...",
+    "streetDepthTooltip": "Lâmina: +{{depth}}m (Inunda aos {{trigger}}m)",
+    "inspectedFlooded": "Alagada (+{{depth}}m)",
+    "inspectedSafe": "Segura (Alaga aos {{trigger}}m)",
+    "activeGauge": "Régua Ativa: {{station}}"
+  },
+  "riskZoneModal": {
+    "addTitle": "Adicionar Área de Risco",
+    "editTitle": "Editar Área de Risco",
+    "saveError": "Erro ao salvar área de risco. Verifique os dados informados e a sua sessão.",
+    "nameLabel": "Nome / Localidade",
+    "namePlaceholder": "Ex: Morro do Ipiranga / Rua XV",
+    "typeLabel": "Tipo de Ocorrência",
+    "typeFlood": "Inundação / Alagamento",
+    "typeLandslide": "Desabamento / Encosta",
+    "levelLabel": "Grau de Risco",
+    "levelLow": "Baixo",
+    "levelMedium": "Médio",
+    "levelHigh": "Alto",
+    "latLabel": "Latitude",
+    "lngLabel": "Longitude",
+    "radiusLabel": "Raio (m)",
+    "descriptionLabel": "Descrição Técnica",
+    "descriptionPlaceholder": "Descreva o histórico ou vulnerabilidade do local...",
+    "saving": "Salvando...",
+    "saveChanges": "Salvar Alterações",
+    "createZone": "Cadastrar Área"
+  },
+  "riskZonePopup": {
+    "riskBadge": "Risco {{level}}",
+    "edit": "Editar",
+    "delete": "Excluir"
+  },
+  "stationsLayer": {
+    "rainGauge": "Pluviômetro",
+    "fluviometricStation": "Estação Fluviométrica",
+    "level": "Nível",
+    "flowRate": "Vazão",
+    "rain24h": "Chuva 24h",
+    "reading": "Leitura: {{date}}"
+  },
+  "alertsLayer": {
+    "tooltipPrefix": "ALERTA ATIVO: {{title}}",
+    "badgePrefix": "Alerta {{severity}}",
+    "affectedArea": "Área Afetada:",
+    "source": "Origem: {{source}}",
+    "validUntil": "Válido até: {{date}}"
+  }
+}

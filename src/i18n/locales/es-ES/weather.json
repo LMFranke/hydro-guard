@@ -1,0 +1,28 @@
+{
+  "loading": {
+    "title": "Cargando Pronóstico Meteorológico",
+    "subtitle": "Obteniendo modelos climáticos para {{city}}..."
+  },
+  "forecast": {
+    "title": "Pronóstico e Historial Meteorológico (10 Días)",
+    "subtitlePrefix": "Monitoreo de los 3 días anteriores y pronóstico para los próximos 7 días •",
+    "externalSourceLabel": "Fuente externa:",
+    "externalSourceValue": "Open-Meteo Forecast API (Modelos GFS/ECMWF) •",
+    "unitsLabel": "Unidades:",
+    "unitsValue": "°C y mm.",
+    "today": "HOY",
+    "maxTempTitle": "Temperatura Máxima",
+    "minTempTitle": "Temperatura Mínima",
+    "rainLabel": "Lluvia:",
+    "chanceLabel": "Probabilidad:"
+  },
+  "windy": {
+    "title": "Radar Meteorológico en Tiempo Real",
+    "subtitle": "Siga el movimiento de nubes, lluvias y tormentas por satélite en {{city}}.",
+    "exitFullscreenTitle": "Salir de pantalla completa (Esc)",
+    "enterFullscreenTitle": "Expandir radar a pantalla completa",
+    "exitFullscreen": "Reducir Mapa (Esc)",
+    "enterFullscreen": "Expandir Mapa",
+    "iframeTitle": "Radar de Lluvia Windy - {{city}}"
+  }
+}

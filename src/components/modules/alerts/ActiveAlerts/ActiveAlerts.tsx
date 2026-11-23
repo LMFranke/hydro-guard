@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import {
     AlertTriangle,
     Archive,
@@ -22,7 +23,8 @@ import type { AlertData, OfficialAlertSeverity } from '../../../../types';
 import {
     buildWhatsAppShareUrl,
     formatAlertBulletinText,
-    OFFICIAL_ALERT_SEVERITY_LABELS,
+    formatAlertIssuedAt,
+    getOfficialAlertSeverityLabel,
 } from '../../../../utils';
 import { Badge, Button, Modal, type BadgeVariant } from '../../../ui';
 import './ActiveAlerts.css';
@@ -41,6 +43,7 @@ function renderSeverityIcon(severity: OfficialAlertSeverity) {
 }
 
 export function ActiveAlerts() {
+    const { t } = useTranslation(['alerts', 'common']);
     const { citySlug, cityDisplayName } = useTenant();
     const { isCoordinator } = useAuth();
     const { alerts, alertHistory, publishAlert, deactivateAlert } =
@@ -69,7 +72,7 @@ export function ActiveAlerts() {
                 setCopiedAlertId((prev) => (prev === alertItem.id ? null : prev));
             }, 2500);
         } catch {
-            // Ignora caso o navegador bloqueie área de transferência
+            return;
         }
     };
 
@@ -86,14 +89,15 @@ export function ActiveAlerts() {
                     .split('\n')
                     .map((item) => item.trim())
                     .filter(Boolean)
-                : ['Siga as orientações oficiais da Defesa Civil.'];
+                : [t('common:defaults.alertInstruction')];
 
             await publishAlert({
                 title,
                 severity,
                 region,
                 source:
-                    source.trim() || `Defesa Civil Municipal de ${cityDisplayName}`,
+                    source.trim() ||
+                    t('alerts:modal.defaultSource', { city: cityDisplayName }),
                 validityHours,
                 description,
                 instructions,
@@ -108,9 +112,7 @@ export function ActiveAlerts() {
             setShowCreateModal(false);
             setActiveTab('ACTIVE');
         } catch {
-            setFormError(
-                'Erro ao publicar alerta. Verifique se a sua sessão de coordenador ainda é válida.'
-            );
+            setFormError(t('alerts:modal.publishError'));
         } finally {
             setIsSubmitting(false);
         }
@@ -120,7 +122,7 @@ export function ActiveAlerts() {
         try {
             await deactivateAlert(alertId);
         } catch {
-            // Caso o token tenha expirado, o AuthContext limpa a sessão
+            return;
         }
     };
 
@@ -131,11 +133,10 @@ export function ActiveAlerts() {
             <header className="hg-section-header">
                 <div>
                     <h2 id="alerts-title" className="hg-section-title">
-                        Central de Alertas e Histórico de Ocorrências
+                        {t('alerts:header.title')}
                     </h2>
                     <p className="hg-section-subtitle">
-                        Avisos oficiais com rastreabilidade de origem, validade e área
-                        afetada em {cityDisplayName}.
+                        {t('alerts:header.subtitle', { city: cityDisplayName })}
                     </p>
                 </div>
 
@@ -151,7 +152,9 @@ export function ActiveAlerts() {
                             onClick={() => setActiveTab('ACTIVE')}
                         >
                             <ShieldAlert size={16} />
-                            <span>Alertas Ativos ({alerts.length})</span>
+                            <span>
+                {t('alerts:header.activeTab', { count: alerts.length })}
+              </span>
                         </button>
 
                         <button
@@ -164,7 +167,9 @@ export function ActiveAlerts() {
                             onClick={() => setActiveTab('HISTORY')}
                         >
                             <History size={16} />
-                            <span>Histórico ({alertHistory.length})</span>
+                            <span>
+                {t('alerts:header.historyTab', { count: alertHistory.length })}
+              </span>
                         </button>
                     </div>
 
@@ -174,11 +179,13 @@ export function ActiveAlerts() {
                             leftIcon={<Plus size={18} />}
                             onClick={() => {
                                 setFormError(null);
-                                setSource(`Defesa Civil Municipal (${cityDisplayName})`);
+                                setSource(
+                                    t('alerts:modal.defaultSource', { city: cityDisplayName })
+                                );
                                 setShowCreateModal(true);
                             }}
                         >
-                            Novo Alerta
+                            {t('alerts:header.newAlertButton')}
                         </Button>
                     )}
                 </div>
@@ -189,21 +196,22 @@ export function ActiveAlerts() {
                     {activeTab === 'ACTIVE' ? (
                         <>
                             <ShieldAlert size={48} className="hg-sev-icon-safe" />
-                            <h3>Nenhum Alerta Ativo no Momento</h3>
+                            <h3>{t('alerts:empty.activeTitle')}</h3>
                             <p>
-                                Não há ocorrências vigentes para {cityDisplayName}. Você pode
-                                consultar alertas anteriores na aba{' '}
-                                <strong>Histórico ({alertHistory.length})</strong>.
+                                {t('alerts:empty.activeBodyPrefix', { city: cityDisplayName })}{' '}
+                                <strong>
+                                    {t('alerts:header.historyTab', {
+                                        count: alertHistory.length,
+                                    })}
+                                </strong>
+                                .
                             </p>
                         </>
                     ) : (
                         <>
                             <Archive size={48} className="hg-sev-icon-watch" />
-                            <h3>Nenhum Registro no Histórico</h3>
-                            <p>
-                                Alertas encerrados pelo operador ou que atingirem o prazo de
-                                validade ficarão arquivados e consultáveis aqui.
-                            </p>
+                            <h3>{t('alerts:empty.historyTitle')}</h3>
+                            <p>{t('alerts:empty.historyBody')}</p>
                         </>
                     )}
                 </div>
@@ -219,6 +227,19 @@ export function ActiveAlerts() {
                             cityDisplayName
                         );
 
+                        const issuedAtLabel = alertItem.createdAtIso
+                            ? formatAlertIssuedAt(alertItem.createdAtIso)
+                            : alertItem.issuedAt;
+                        const updatedAtLabel = alertItem.updatedAtIso
+                            ? formatAlertIssuedAt(alertItem.updatedAtIso)
+                            : alertItem.updatedAt;
+                        const expiresAtLabel = alertItem.expiresAtIso
+                            ? formatAlertIssuedAt(alertItem.expiresAtIso)
+                            : alertItem.expiresAt;
+                        const closedAtLabel = alertItem.closedAtIso
+                            ? formatAlertIssuedAt(alertItem.closedAtIso)
+                            : alertItem.closedAt;
+
                         return (
                             <article
                                 key={alertItem.id}
@@ -232,25 +253,35 @@ export function ActiveAlerts() {
                                         <div>
                                             <h3 className="hg-alert-title">{alertItem.title}</h3>
                                             <span className="hg-alert-source-line">
-                        <Building2 size={13} /> Origem: {alertItem.source}
+                        <Building2 size={13} />{' '}
+                                                {t('alerts:card.source', { source: alertItem.source })}
                       </span>
                                         </div>
                                     </div>
 
                                     <div className="hg-alert-header-actions">
                                         {alertItem.lifecycleStatus === 'ACTIVE' && (
-                                            <Badge variant="normal">VIGENTE / ATIVO</Badge>
+                                            <Badge variant="normal">
+                                                {t('alerts:card.lifecycle.ACTIVE')}
+                                            </Badge>
                                         )}
                                         {alertItem.lifecycleStatus === 'CLOSED' && (
-                                            <Badge variant="neutral">ENCERRADO PELO OPERADOR</Badge>
+                                            <Badge variant="neutral">
+                                                {t('alerts:card.lifecycle.CLOSED')}
+                                            </Badge>
                                         )}
                                         {alertItem.lifecycleStatus === 'EXPIRED' && (
-                                            <Badge variant="watch">PRAZO EXPIRADO</Badge>
+                                            <Badge variant="watch">
+                                                {t('alerts:card.lifecycle.EXPIRED')}
+                                            </Badge>
                                         )}
 
                                         <Badge variant={severityKey}>
-                                            Severidade:{' '}
-                                            {OFFICIAL_ALERT_SEVERITY_LABELS[alertItem.severity]}
+                                            {t('alerts:card.severity', {
+                                                severity: getOfficialAlertSeverityLabel(
+                                                    alertItem.severity
+                                                ),
+                                            })}
                                         </Badge>
 
                                         {isCoordinator && alertItem.lifecycleStatus === 'ACTIVE' && (
@@ -259,9 +290,9 @@ export function ActiveAlerts() {
                                                 size="sm"
                                                 leftIcon={<CheckCircle size={14} />}
                                                 onClick={() => handleDeactivate(alertItem.id)}
-                                                title="Encerrar Alerta e Mover para o Histórico"
+                                                title={t('alerts:card.closeTitle')}
                                             >
-                                                Encerrar Alerta
+                                                {t('alerts:card.closeButton')}
                                             </Button>
                                         )}
                                     </div>
@@ -270,30 +301,34 @@ export function ActiveAlerts() {
                                 <div className="hg-alert-meta">
                   <span className="hg-meta-item hg-meta-region-highlight">
                     <MapPin size={15} />
-                    <strong>Área Afetada:</strong> {alertItem.region}
+                    <strong>{t('alerts:card.affectedArea')}</strong>{' '}
+                      {alertItem.region}
                   </span>
 
                                     <span className="hg-meta-item">
                     <Clock size={15} />
-                    <strong>Emissão:</strong> {alertItem.issuedAt}
+                    <strong>{t('alerts:card.issuedAt')}</strong> {issuedAtLabel}
                   </span>
 
                                     <span className="hg-meta-item">
                     <Clock size={15} />
-                    <strong>Última atualização:</strong> {alertItem.updatedAt}
+                    <strong>{t('alerts:card.updatedAt')}</strong>{' '}
+                                        {updatedAtLabel}
                   </span>
 
-                                    {alertItem.expiresAt && (
+                                    {expiresAtLabel && (
                                         <span className="hg-meta-item">
                       <CalendarClock size={15} />
-                      <strong>Validade:</strong> {alertItem.expiresAt}
+                      <strong>{t('alerts:card.validUntil')}</strong>{' '}
+                                            {expiresAtLabel}
                     </span>
                                     )}
 
-                                    {alertItem.closedAt && (
+                                    {closedAtLabel && (
                                         <span className="hg-meta-item">
                       <CheckCircle size={15} />
-                      <strong>Encerrado em:</strong> {alertItem.closedAt}
+                      <strong>{t('alerts:card.closedAt')}</strong>{' '}
+                                            {closedAtLabel}
                     </span>
                                     )}
                                 </div>
@@ -301,7 +336,7 @@ export function ActiveAlerts() {
                                 <p className="hg-alert-description">{alertItem.description}</p>
 
                                 <div className="hg-alert-instructions">
-                                    <h4>Orientações de Segurança à População:</h4>
+                                    <h4>{t('alerts:card.guidelinesTitle')}</h4>
                                     <ul>
                                         {alertItem.instructions.map((instruction, index) => (
                                             <li key={index}>{instruction}</li>
@@ -313,10 +348,10 @@ export function ActiveAlerts() {
                                     <Link
                                         to={`/${citySlug}/maps`}
                                         className="hg-alert-map-link"
-                                        title="Visualizar marcação deste alerta no Mapa de Perigo"
+                                        title={t('alerts:card.viewOnMapTitle')}
                                     >
                                         <MapIcon size={14} />
-                                        <span>Ver Área Afetada no Mapa</span>
+                                        <span>{t('alerts:card.viewOnMap')}</span>
                                     </Link>
 
                                     <div className="hg-alert-share-btns">
@@ -327,9 +362,11 @@ export function ActiveAlerts() {
                                                 isCopied ? <Check size={14} /> : <Copy size={14} />
                                             }
                                             onClick={() => handleCopyBulletin(alertItem)}
-                                            title="Copiar boletim formatado para área de transferência"
+                                            title={t('alerts:card.copyTitle')}
                                         >
-                                            {isCopied ? 'Comunicado Copiado!' : 'Copiar Comunicado'}
+                                            {isCopied
+                                                ? t('alerts:card.copiedButton')
+                                                : t('alerts:card.copyButton')}
                                         </Button>
 
                                         {alertItem.lifecycleStatus === 'ACTIVE' && (
@@ -338,10 +375,10 @@ export function ActiveAlerts() {
                                                 target="_blank"
                                                 rel="noopener noreferrer"
                                                 className="hg-whatsapp-link"
-                                                title="Compartilhar alerta oficial no WhatsApp"
+                                                title={t('alerts:card.shareWhatsAppTitle')}
                                             >
                                                 <Share2 size={14} />
-                                                <span>Compartilhar no WhatsApp</span>
+                                                <span>{t('alerts:card.shareWhatsApp')}</span>
                                             </a>
                                         )}
                                     </div>
@@ -355,26 +392,30 @@ export function ActiveAlerts() {
             <Modal
                 isOpen={showCreateModal}
                 onClose={() => setShowCreateModal(false)}
-                title="Emitir Novo Alerta Oficial"
+                title={t('alerts:modal.title')}
             >
                 <form onSubmit={handleCreateAlert} className="hg-form">
                     {formError && <div className="hg-alert-banner error">{formError}</div>}
 
                     <div className="hg-form-group">
-                        <label htmlFor="alert-title-input">Título da Ocorrência</label>
+                        <label htmlFor="alert-title-input">
+                            {t('alerts:modal.titleLabel')}
+                        </label>
                         <input
                             id="alert-title-input"
                             type="text"
                             value={title}
                             onChange={(e) => setTitle(e.target.value)}
-                            placeholder="Ex: Risco de Transbordo e Alagamento"
+                            placeholder={t('alerts:modal.titlePlaceholder')}
                             required
                         />
                     </div>
 
                     <div className="hg-form-row-2">
                         <div className="hg-form-group">
-                            <label htmlFor="alert-severity-select">Nível de Gravidade</label>
+                            <label htmlFor="alert-severity-select">
+                                {t('alerts:modal.severityLabel')}
+                            </label>
                             <select
                                 id="alert-severity-select"
                                 value={severity}
@@ -382,61 +423,85 @@ export function ActiveAlerts() {
                                     setSeverity(e.target.value as OfficialAlertSeverity)
                                 }
                             >
-                                <option value="WATCH">Atenção (Amarelo)</option>
-                                <option value="WARNING">Alerta (Laranja)</option>
-                                <option value="CRITICAL">Crítico / Emergência (Vermelho)</option>
+                                <option value="WATCH">
+                                    {t('alerts:modal.severityOptions.WATCH')}
+                                </option>
+                                <option value="WARNING">
+                                    {t('alerts:modal.severityOptions.WARNING')}
+                                </option>
+                                <option value="CRITICAL">
+                                    {t('alerts:modal.severityOptions.CRITICAL')}
+                                </option>
                             </select>
                         </div>
 
                         <div className="hg-form-group">
-                            <label htmlFor="alert-validity-select">Prazo de Validade</label>
+                            <label htmlFor="alert-validity-select">
+                                {t('alerts:modal.validityLabel')}
+                            </label>
                             <select
                                 id="alert-validity-select"
                                 value={validityHours}
                                 onChange={(e) => setValidityHours(Number(e.target.value))}
                             >
-                                <option value={6}>6 horas</option>
-                                <option value={12}>12 horas (Padrão)</option>
-                                <option value={24}>24 horas</option>
-                                <option value={48}>48 horas</option>
-                                <option value={72}>72 horas</option>
+                                <option value={6}>{t('alerts:modal.validityOptions.6')}</option>
+                                <option value={12}>
+                                    {t('alerts:modal.validityOptions.12')}
+                                </option>
+                                <option value={24}>
+                                    {t('alerts:modal.validityOptions.24')}
+                                </option>
+                                <option value={48}>
+                                    {t('alerts:modal.validityOptions.48')}
+                                </option>
+                                <option value={72}>
+                                    {t('alerts:modal.validityOptions.72')}
+                                </option>
                             </select>
                         </div>
                     </div>
 
                     <div className="hg-form-row-2">
                         <div className="hg-form-group">
-                            <label htmlFor="alert-region-input">Região / Área Afetada</label>
+                            <label htmlFor="alert-region-input">
+                                {t('alerts:modal.regionLabel')}
+                            </label>
                             <input
                                 id="alert-region-input"
                                 type="text"
                                 value={region}
                                 onChange={(e) => setRegion(e.target.value)}
-                                placeholder="Ex: Bairro Centro e Margens do Rio"
+                                placeholder={t('alerts:modal.regionPlaceholder')}
                                 required
                             />
                         </div>
 
                         <div className="hg-form-group">
-                            <label htmlFor="alert-source-input">Órgão Emissor (Origem)</label>
+                            <label htmlFor="alert-source-input">
+                                {t('alerts:modal.sourceLabel')}
+                            </label>
                             <input
                                 id="alert-source-input"
                                 type="text"
                                 value={source}
                                 onChange={(e) => setSource(e.target.value)}
-                                placeholder={`Defesa Civil de ${cityDisplayName}`}
+                                placeholder={t('alerts:modal.sourcePlaceholder', {
+                                    city: cityDisplayName,
+                                })}
                                 required
                             />
                         </div>
                     </div>
 
                     <div className="hg-form-group">
-                        <label htmlFor="alert-desc-input">Descrição do Evento</label>
+                        <label htmlFor="alert-desc-input">
+                            {t('alerts:modal.descriptionLabel')}
+                        </label>
                         <textarea
                             id="alert-desc-input"
                             value={description}
                             onChange={(e) => setDescription(e.target.value)}
-                            placeholder="Descreva a situação hidrometeorológica atual..."
+                            placeholder={t('alerts:modal.descriptionPlaceholder')}
                             rows={3}
                             required
                         />
@@ -444,15 +509,13 @@ export function ActiveAlerts() {
 
                     <div className="hg-form-group">
                         <label htmlFor="alert-instructions-input">
-                            Orientações de Segurança (uma por linha)
+                            {t('alerts:modal.instructionsLabel')}
                         </label>
                         <textarea
                             id="alert-instructions-input"
                             value={instructionsText}
                             onChange={(e) => setInstructionsText(e.target.value)}
-                            placeholder={
-                                'Evite transitar em áreas alagadas\nDesligue a rede elétrica em caso de avanço da água\nAcione o 199 em caso de emergência'
-                            }
+                            placeholder={t('alerts:modal.instructionsPlaceholder')}
                             rows={3}
                         />
                     </div>
@@ -464,7 +527,9 @@ export function ActiveAlerts() {
                         fullWidth
                         disabled={isSubmitting}
                     >
-                        {isSubmitting ? 'Publicando...' : 'Publicar Alerta Oficial'}
+                        {isSubmitting
+                            ? t('alerts:modal.publishing')
+                            : t('alerts:modal.publishButton')}
                     </Button>
                 </form>
             </Modal>

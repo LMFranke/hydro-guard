@@ -1,0 +1,170 @@
+{
+  "language": {
+    "label": "Idioma",
+    "selectAria": "Selecionar idioma da interface"
+  },
+  "nav": {
+    "mainMenu": "Menu Principal",
+    "institutionalNav": "Navegação Institucional",
+    "dashboard": "Dashboard",
+    "weather": "Tempo e Clima",
+    "maps": "Mapas de Perigo",
+    "alerts": "Alertas",
+    "statePortal": "Mapa de Santa Catarina",
+    "statePortalTitle": "Voltar ao Mapa de Santa Catarina",
+    "openMenu": "Abrir menu de navegação",
+    "closeMenu": "Fechar menu de navegação",
+    "activeAlerts_one": "{{count}} alerta ativo",
+    "activeAlerts_other": "{{count}} alertas ativos"
+  },
+  "header": {
+    "title": "Painel de Monitorização",
+    "cityStatus": "Status da Cidade:"
+  },
+  "status": {
+    "city": {
+      "NORMAL": "Normal",
+      "WARNING": "Atenção",
+      "ALERT": "Alerta",
+      "CRITICAL": "Emergência",
+      "UNAVAILABLE": "Dado Indisponível",
+      "STALE": "Leitura Desatualizada"
+    },
+    "river": {
+      "CRITICAL": "CRÍTICO",
+      "WARNING": "ATENÇÃO",
+      "NORMAL": "NORMAL",
+      "BELOW": "ABAIXO"
+    },
+    "alertSeverity": {
+      "CRITICAL": "CRÍTICO",
+      "WARNING": "ALERTA",
+      "WATCH": "ATENÇÃO"
+    },
+    "forecastSeverity": {
+      "NORMAL": "Sem Risco",
+      "WATCH": "Atenção",
+      "WARNING": "Alerta",
+      "DANGER": "Emergência"
+    },
+    "riskLevel": {
+      "HIGH": "Alto",
+      "MEDIUM": "Médio",
+      "LOW": "Baixo"
+    }
+  },
+  "health": {
+    "title": "Diagnóstico de Rede",
+    "refreshTitle": "Verificar status dos serviços agora",
+    "system": "Sistema",
+    "anaApi": "API da ANA",
+    "statuses": {
+      "ONLINE": "Online",
+      "INSTABLE": "Instável",
+      "OFFLINE": "Offline",
+      "CHECKING": "Verificando..."
+    },
+    "simulateOutage": "Simular Falha da ANA",
+    "simulateOutageTitle": "Simular queda da API da ANA para testar modo de contingência",
+    "restoreOutage": "Restaurar Conexão ANA",
+    "restoreOutageTitle": "Restaurar comunicação normal com a API da ANA",
+    "messages": {
+      "checking": "Verificando conectividade dos serviços...",
+      "backendOffline": "Servidor Back-end inacessível no momento.",
+      "anaNoRecentReadings": "API da ANA conectada, mas sem leituras recentes nas estações.",
+      "diagnosticUnavailable": "Endpoint de diagnóstico indisponível.",
+      "backendUnreachable": "Servidor Back-end inacessível."
+    }
+  },
+  "auth": {
+    "administration": "Administração",
+    "coordinatorArea": "Área do Coordenador",
+    "coordinatorRole": "Coordenador • {{city}}",
+    "passwordButton": "Senha",
+    "changePasswordTitle": "Alterar Senha",
+    "logoutButton": "Sair",
+    "logoutTitle": "Encerrar Sessão",
+    "loginModalTitle": "Acesso Restrito - {{city}}",
+    "emailLabel": "E-mail Institucional",
+    "emailPlaceholder": "ex: operador.demo@hydroguard.sc",
+    "passwordLabel": "Palavra-passe",
+    "authenticating": "Autenticando...",
+    "signIn": "Entrar no Sistema",
+    "invalidCredentials": "Credenciais inválidas. Verifique seu e-mail e palavra-passe.",
+    "wrongCityError": "Esta conta pertence ao município de \"{{accountCity}}\", não a \"{{currentCity}}\".",
+    "changePasswordModalTitle": "Alterar Senha do Coordenador",
+    "currentPasswordLabel": "Senha Atual",
+    "newPasswordLabel": "Nova Senha (mínimo 6 caracteres)",
+    "encrypting": "Criptografando...",
+    "updatePassword": "Atualizar Senha",
+    "passwordUpdated": "Senha atualizada e criptografada com sucesso!",
+    "passwordUpdateError": "Senha atual incorreta ou nova senha inválida (mínimo 6 caracteres).",
+    "sessionRequired": "Sessão de coordenador necessária.",
+    "invalidSession": "Sessão inválida. Faça login novamente."
+  },
+  "footer": {
+    "civilDefenseTitle": "Defesa Civil",
+    "integratedSystem": "Sistema Integrado de Monitorização e Alerta.",
+    "citizenProtection": "Proteção e Defesa do Cidadão de {{city}}.",
+    "emergencyTitle": "Emergência",
+    "civilDefensePhone": "Defesa Civil",
+    "firefighters": "Corpo de Bombeiros",
+    "militaryPolice": "Polícia Militar",
+    "contactTitle": "Contato e Links",
+    "linksAria": "Links institucionais do rodapé",
+    "cityHallPortal": "Portal da Prefeitura",
+    "contingencyPlan": "Plano de Contingência",
+    "copyright": "© {{year}} Defesa Civil de {{city}}. Todos os direitos reservados."
+  },
+  "dates": {
+    "unavailable": "Horário indisponível",
+    "at": "às",
+    "weekdays": {
+      "0": "Domingo",
+      "1": "Segunda",
+      "2": "Terça",
+      "3": "Quarta",
+      "4": "Quinta",
+      "5": "Sexta",
+      "6": "Sábado"
+    }
+  },
+  "modal": {
+    "close": "Fechar janela"
+  },
+  "tenant": {
+    "notIntegrated": "O município \"{{citySlug}}\" não está integrado à plataforma estadual.",
+    "documentTitle": "HydroGuard | Defesa Civil de {{name}} - {{state}}",
+    "defaultDocumentTitle": "HydroGuard | Monitoramento e Defesa Civil"
+  },
+  "defaults": {
+    "civilDefense": "Defesa Civil Municipal",
+    "alertInstruction": "Siga as orientações oficiais da Defesa Civil.",
+    "monitoredRiver": "Rio Monitorado",
+    "urbanRainGauge": "Pluviômetro Urbano",
+    "anaSource": "Agência Nacional de Águas (ANA - HidroWeb)",
+    "stationTag": "Estação #{{code}}"
+  },
+  "quota": {
+    "NORMAL": "Normalidade",
+    "OBSERVATION": "Observação",
+    "ATTENTION": "Atenção",
+    "ALERT": "Alerta",
+    "MAX_ALERT": "Alerta Máximo",
+    "rangeBetween": "de {{min}}m a {{max}}m",
+    "rangeAbove": "acima de {{min}}m"
+  },
+  "bulletin": {
+    "header": {
+      "CRITICAL": "*ALERTA CRÍTICO - DEFESA CIVIL*",
+      "WARNING": "*AVISO DE ALERTA - DEFESA CIVIL*",
+      "WATCH": "*AVISO DE ATENÇÃO - DEFESA CIVIL*"
+    },
+    "occurrence": "Ocorrência",
+    "affectedRegion": "Região Afetada",
+    "issuedAt": "Emitido em",
+    "description": "Descrição",
+    "guidelines": "Orientações de Segurança",
+    "footer": "Monitoramento em tempo real via HydroGuard ({{city}})"
+  }
+}

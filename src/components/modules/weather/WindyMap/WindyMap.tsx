@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Map as MapIcon, Maximize2, Minimize2 } from 'lucide-react';
 import { ENV } from '../../../../config/env';
 import { useTenant } from '../../../../contexts';
@@ -6,6 +7,7 @@ import { Button } from '../../../ui';
 import './WindyMap.css';
 
 export function WindyMap() {
+    const { t } = useTranslation('weather');
     const { coordinates, cityDisplayName } = useTenant();
     const [lat, lng] = coordinates;
     const [isMaximized, setIsMaximized] = useState(false);
@@ -57,13 +59,12 @@ export function WindyMap() {
                     <div className="hg-windy-title-group">
                         <MapIcon size={24} className="hg-windy-icon" />
                         <h2 id="windy-title" className="hg-section-title">
-                            Radar Meteorológico em Tempo Real
+                            {t('windy.title')}
                         </h2>
                     </div>
                     {!isMaximized && (
                         <p className="hg-section-subtitle">
-                            Acompanhe a movimentação de nuvens, chuvas e tempestades via
-                            satélite em {cityDisplayName}.
+                            {t('windy.subtitle', { city: cityDisplayName })}
                         </p>
                     )}
                 </div>
@@ -76,11 +77,11 @@ export function WindyMap() {
                     onClick={() => setIsMaximized((prev) => !prev)}
                     title={
                         isMaximized
-                            ? 'Sair da tela cheia (Esc)'
-                            : 'Expandir radar para tela cheia'
+                            ? t('windy.exitFullscreenTitle')
+                            : t('windy.enterFullscreenTitle')
                     }
                 >
-                    {isMaximized ? 'Reduzir Mapa (Esc)' : 'Expandir Mapa'}
+                    {isMaximized ? t('windy.exitFullscreen') : t('windy.enterFullscreen')}
                 </Button>
             </header>
 
@@ -88,7 +89,7 @@ export function WindyMap() {
                 <iframe
                     className="hg-windy-iframe"
                     src={embedUrl}
-                    title={`Radar de Chuva Windy - ${cityDisplayName}`}
+                    title={t('windy.iframeTitle', { city: cityDisplayName })}
                     allowFullScreen
                 />
             </div>

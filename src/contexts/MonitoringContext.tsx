@@ -49,10 +49,14 @@ import {
     useTenant,
     type MonitoringContextValue,
 } from './index';
+import { useTranslation } from 'react-i18next';
+import i18n from '../i18n';
+import { formatAlertIssuedAt } from '../utils';
 
 export function MonitoringProvider({ children }: { children: ReactNode }) {
     const { citySlug, coordinates, isLoadingTenant } = useTenant();
     const { authToken, handleAuthError } = useAuth();
+    const { t } = useTranslation('common');
 
     const weatherCacheKey = `weather_${citySlug}`;
 
@@ -195,7 +199,7 @@ export function MonitoringProvider({ children }: { children: ReactNode }) {
     const toggleAnaOutageSimulation = useCallback(
         async (active: boolean) => {
             if (!authToken) {
-                throw new Error('Sessão de coordenador necessária.');
+                throw new Error(i18n.t('auth.sessionRequired', { ns: 'common' }));
             }
             try {
                 await setSimulatedAnaOutage(authToken, active);
@@ -268,7 +272,7 @@ export function MonitoringProvider({ children }: { children: ReactNode }) {
 
     const publishAlert = useCallback(
         async (input: CreateAlertInput): Promise<AlertData> => {
-            if (!authToken) throw new Error('Sessão de coordenador necessária.');
+            if (!authToken) throw new Error(i18n.t('auth.sessionRequired', { ns: 'common' }));
             try {
                 const created = await createOfficialAlert(authToken, input);
                 setAlerts((prev) => {
@@ -287,21 +291,24 @@ export function MonitoringProvider({ children }: { children: ReactNode }) {
 
     const deactivateAlert = useCallback(
         async (alertId: string): Promise<void> => {
-            if (!authToken) throw new Error('Sessão de coordenador necessária.');
+            if (!authToken) throw new Error(i18n.t('auth.sessionRequired', { ns: 'common' }));
             try {
                 const closedAlert = await deactivateOfficialAlert(authToken, alertId);
                 setAlerts((prev) => {
                     const target = prev.find((item) => item.id === alertId);
                     const nextActive = prev.filter((item) => item.id !== alertId);
 
+                    const nowIso = new Date().toISOString();
                     const resolvedClosed: AlertData | null =
                         closedAlert ??
                         (target
                             ? {
                                 ...target,
                                 lifecycleStatus: 'CLOSED',
-                                closedAt: new Date().toLocaleString('pt-BR'),
-                                updatedAt: new Date().toLocaleString('pt-BR'),
+                                closedAt: formatAlertIssuedAt(nowIso),
+                                updatedAt: formatAlertIssuedAt(nowIso),
+                                closedAtIso: nowIso,
+                                updatedAtIso: nowIso,
                             }
                             : null);
 
@@ -333,7 +340,7 @@ export function MonitoringProvider({ children }: { children: ReactNode }) {
 
     const addRiskZone = useCallback(
         async (input: RiskZoneInput): Promise<RiskZone> => {
-            if (!authToken) throw new Error('Sessão de coordenador necessária.');
+            if (!authToken) throw new Error(i18n.t('auth.sessionRequired', { ns: 'common' }));
             try {
                 const created = await createRiskZone(authToken, input);
                 setRiskZones((prev) => {
@@ -352,7 +359,7 @@ export function MonitoringProvider({ children }: { children: ReactNode }) {
 
     const editRiskZone = useCallback(
         async (id: string, input: RiskZoneInput): Promise<RiskZone> => {
-            if (!authToken) throw new Error('Sessão de coordenador necessária.');
+            if (!authToken) throw new Error(i18n.t('auth.sessionRequired', { ns: 'common' }));
             try {
                 const updated = await updateRiskZone(authToken, id, input);
                 setRiskZones((prev) => {
@@ -373,7 +380,7 @@ export function MonitoringProvider({ children }: { children: ReactNode }) {
 
     const removeRiskZone = useCallback(
         async (id: string): Promise<void> => {
-            if (!authToken) throw new Error('Sessão de coordenador necessária.');
+            if (!authToken) throw new Error(i18n.t('auth.sessionRequired', { ns: 'common' }));
             try {
                 await deleteRiskZone(authToken, id);
                 setRiskZones((prev) => {
@@ -389,10 +396,14 @@ export function MonitoringProvider({ children }: { children: ReactNode }) {
         [authToken, citySlug, handleAuthError]
     );
 
-    const globalStatus = useMemo(
-        () => evaluateCityGlobalStatus(rivers, alerts),
-        [rivers, alerts]
-    );
+    const globalStatus = useMemo(() => {
+        const summary = evaluateCityGlobalStatus(rivers, alerts);
+        const statusKey = summary.status === 'BELOW' ? 'NORMAL' : summary.status;
+        return {
+            ...summary,
+            label: t(`status.city.${statusKey}`),
+        };
+    }, [rivers, alerts, t]);
 
     const value = useMemo<MonitoringContextValue>(
         () => ({

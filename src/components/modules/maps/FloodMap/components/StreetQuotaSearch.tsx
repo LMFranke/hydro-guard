@@ -1,4 +1,5 @@
 import { useState, useMemo, useRef, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
     AlertTriangle,
     CheckCircle2,
@@ -7,6 +8,7 @@ import {
     Search,
     X,
 } from 'lucide-react';
+import { formatNumber } from '../../../../../i18n';
 import { searchCityStreetsCatalog } from '../../../../../services';
 import type {
     SimulatedStreetSegment,
@@ -35,6 +37,7 @@ export function StreetQuotaSearch({
                                       onClearSelection,
                                       onJumpToQuota,
                                   }: StreetQuotaSearchProps) {
+    const { t } = useTranslation('maps');
     const [query, setQuery] = useState('');
     const [isDropdownOpen, setIsDropdownOpen] = useState(false);
     const containerRef = useRef<HTMLDivElement | null>(null);
@@ -84,34 +87,33 @@ export function StreetQuotaSearch({
                 <input
                     type="text"
                     className="hg-sim-search-input"
-                    placeholder={`Digite uma rua de ${cityName}...`}
+                    placeholder={t('streetSearch.placeholder', { city: cityName })}
                     value={query}
                     onFocus={() => setIsDropdownOpen(true)}
                     onChange={(e) => {
                         setQuery(e.target.value);
                         setIsDropdownOpen(true);
                     }}
-                    aria-label={`Pesquisar cota de inundação de uma rua em ${cityName}`}
+                    aria-label={t('streetSearch.inputAria', { city: cityName })}
                 />
                 {(query || inspectedDiagnostic) && (
                     <button
                         type="button"
                         className="hg-sim-search-clear-btn"
                         onClick={handleClearInput}
-                        title="Limpar pesquisa"
-                        aria-label="Limpar pesquisa de rua"
+                        title={t('streetSearch.clearTitle')}
+                        aria-label={t('streetSearch.clearAria')}
                     >
                         <X size={14} />
                     </button>
                 )}
             </div>
 
-            {/* Lista de sugestões (Autocomplete) */}
             {isDropdownOpen && query.trim().length > 0 && (
                 <div className="hg-sim-search-dropdown" role="listbox">
                     {searchResults.length === 0 ? (
                         <div className="hg-sim-search-no-results">
-                            Nenhuma via mapeada encontrada para &ldquo;{query}&rdquo;.
+                            {t('streetSearch.noResults', { query })}
                         </div>
                     ) : (
                         searchResults.map((diag) => (
@@ -127,12 +129,12 @@ export function StreetQuotaSearch({
                     {diag.street.neighborhood
                         ? `${diag.street.neighborhood} • `
                         : ''}
-                                        Cota crítica:{' '}
-                                        {diag.triggerQuotaMeters.toLocaleString('pt-BR', {
-                                            minimumFractionDigits: 1,
-                                            maximumFractionDigits: 1,
+                                        {t('streetSearch.criticalQuota', {
+                                            value: formatNumber(diag.triggerQuotaMeters, {
+                                                minimumFractionDigits: 1,
+                                                maximumFractionDigits: 1,
+                                            }),
                                         })}
-                                        m
                   </span>
                                 </div>
 
@@ -140,10 +142,11 @@ export function StreetQuotaSearch({
                                     className={`hg-sim-search-status-tag ${diag.severity.toLowerCase()}`}
                                 >
                   {diag.isFlooded
-                      ? `+${diag.waterDepthMeters.toLocaleString('pt-BR', {
+                      ? `+${formatNumber(diag.waterDepthMeters, {
                           minimumFractionDigits: 2,
+                          maximumFractionDigits: 2,
                       })}m`
-                      : 'Segura'}
+                      : t('streetSearch.safeTag')}
                 </span>
                             </button>
                         ))
@@ -151,7 +154,6 @@ export function StreetQuotaSearch({
                 </div>
             )}
 
-            {/* Card de Diagnóstico da Rua Selecionada */}
             {inspectedDiagnostic && (
                 <div
                     className={`hg-sim-street-diagnostic-card is-${inspectedDiagnostic.severity.toLowerCase()}`}
@@ -167,8 +169,12 @@ export function StreetQuotaSearch({
                                 <h4>{inspectedDiagnostic.street.name}</h4>
                                 <span>
                   <MapPin size={11} />
-                                    {inspectedDiagnostic.street.neighborhood ?? 'Zona Urbana'} •{' '}
-                                    {inspectedDiagnostic.street.distanceToRiverMeters}m do rio
+                                    {inspectedDiagnostic.street.neighborhood ??
+                                        t('streetSearch.urbanZone')}{' '}
+                                    •{' '}
+                                    {t('streetSearch.distanceToRiver', {
+                                        meters: inspectedDiagnostic.street.distanceToRiverMeters,
+                                    })}
                 </span>
                             </div>
                         </div>
@@ -177,8 +183,8 @@ export function StreetQuotaSearch({
                             type="button"
                             className="hg-sim-diag-close"
                             onClick={onClearSelection}
-                            title="Fechar diagnóstico da via"
-                            aria-label="Fechar diagnóstico da via"
+                            title={t('streetSearch.closeDiagTitle')}
+                            aria-label={t('streetSearch.closeDiagTitle')}
                         >
                             <X size={14} />
                         </button>
@@ -186,15 +192,12 @@ export function StreetQuotaSearch({
 
                     <div className="hg-sim-diag-metrics">
                         <div className="hg-sim-diag-metric-box">
-                            <span>Cota de Alagamento</span>
+                            <span>{t('streetSearch.floodQuotaLabel')}</span>
                             <strong>
-                                {inspectedDiagnostic.triggerQuotaMeters.toLocaleString(
-                                    'pt-BR',
-                                    {
-                                        minimumFractionDigits: 2,
-                                        maximumFractionDigits: 2,
-                                    }
-                                )}
+                                {formatNumber(inspectedDiagnostic.triggerQuotaMeters, {
+                                    minimumFractionDigits: 2,
+                                    maximumFractionDigits: 2,
+                                })}
                                 m
                             </strong>
                         </div>
@@ -202,8 +205,8 @@ export function StreetQuotaSearch({
                         <div className="hg-sim-diag-metric-box">
               <span>
                 {inspectedDiagnostic.isFlooded
-                    ? 'Lâmina na Via Agora'
-                    : 'Margem de Segurança'}
+                    ? t('streetSearch.waterDepthLabel')
+                    : t('streetSearch.safetyMarginLabel')}
               </span>
                             <strong
                                 className={
@@ -211,18 +214,21 @@ export function StreetQuotaSearch({
                                 }
                             >
                                 {inspectedDiagnostic.isFlooded
-                                    ? `+${inspectedDiagnostic.waterDepthMeters.toLocaleString(
-                                        'pt-BR',
-                                        {
+                                    ? t('streetSearch.floodedValue', {
+                                        depth: formatNumber(inspectedDiagnostic.waterDepthMeters, {
                                             minimumFractionDigits: 2,
-                                        }
-                                    )}m (Alagada)`
-                                    : `${inspectedDiagnostic.safetyMarginMeters.toLocaleString(
-                                        'pt-BR',
-                                        {
-                                            minimumFractionDigits: 2,
-                                        }
-                                    )}m livre`}
+                                            maximumFractionDigits: 2,
+                                        }),
+                                    })
+                                    : t('streetSearch.safeMarginValue', {
+                                        margin: formatNumber(
+                                            inspectedDiagnostic.safetyMarginMeters,
+                                            {
+                                                minimumFractionDigits: 2,
+                                                maximumFractionDigits: 2,
+                                            }
+                                        ),
+                                    })}
                             </strong>
                         </div>
                     </div>
@@ -236,12 +242,12 @@ export function StreetQuotaSearch({
                     >
                         <Gauge size={13} />
                         <span>
-              Simular Cota desta Via (
-                            {inspectedDiagnostic.triggerQuotaMeters.toLocaleString('pt-BR', {
-                                minimumFractionDigits: 1,
-                                maximumFractionDigits: 1,
-                            })}
-                            m)
+              {t('streetSearch.jumpToQuota', {
+                  value: formatNumber(inspectedDiagnostic.triggerQuotaMeters, {
+                      minimumFractionDigits: 1,
+                      maximumFractionDigits: 1,
+                  }),
+              })}
             </span>
                     </button>
                 </div>

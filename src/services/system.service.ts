@@ -1,3 +1,4 @@
+import i18n from '../i18n';
 import type { SystemHealthDTO, SystemHealthState } from '../types';
 import { httpClient } from './httpClient';
 
@@ -6,7 +7,8 @@ export const INITIAL_HEALTH_STATE: SystemHealthState = {
     anaApiStatus: 'CHECKING',
     anaLatencyMs: null,
     checkedAt: null,
-    message: 'Verificando conectividade dos serviços...',
+    message: i18n.t('health.messages.checking', { ns: 'common' }),
+    messageKey: 'health.messages.checking',
     simulatedOutage: false,
 };
 
@@ -42,7 +44,8 @@ export async function probeSystemHealthLive(): Promise<SystemHealthState> {
             anaApiStatus: 'OFFLINE',
             anaLatencyMs: null,
             checkedAt: new Date().toISOString(),
-            message: 'Servidor Back-end inacessível no momento.',
+            message: i18n.t('health.messages.backendOffline', { ns: 'common' }),
+            messageKey: 'health.messages.backendOffline',
             simulatedOutage: false,
         };
     }
@@ -71,27 +74,35 @@ export function resolveSystemHealthState(
                 ? 'INSTABLE'
                 : h.anaApiStatus;
 
+        const noRecentReadings =
+            effectiveAnaStatus === 'INSTABLE' && !hasActiveRivers;
+
         return {
             backendStatus: h.backendStatus,
             anaApiStatus: effectiveAnaStatus,
             anaLatencyMs: h.anaLatencyMs,
             checkedAt: h.checkedAt,
-            message:
-                effectiveAnaStatus === 'INSTABLE' && !hasActiveRivers
-                    ? 'API da ANA conectada, mas sem leituras recentes nas estações.'
-                    : h.message,
+            message: noRecentReadings
+                ? i18n.t('health.messages.anaNoRecentReadings', { ns: 'common' })
+                : h.message,
+            messageKey: noRecentReadings
+                ? 'health.messages.anaNoRecentReadings'
+                : undefined,
             simulatedOutage: false,
         };
     }
+
+    const fallbackKey = anyBackendCallWorked
+        ? 'health.messages.diagnosticUnavailable'
+        : 'health.messages.backendUnreachable';
 
     return {
         backendStatus: anyBackendCallWorked ? 'ONLINE' : 'OFFLINE',
         anaApiStatus: hasActiveRivers ? 'ONLINE' : 'OFFLINE',
         anaLatencyMs: null,
         checkedAt: new Date().toISOString(),
-        message: anyBackendCallWorked
-            ? 'Endpoint de diagnóstico indisponível.'
-            : 'Servidor Back-end inacessível.',
+        message: i18n.t(fallbackKey, { ns: 'common' }),
+        messageKey: fallbackKey,
         simulatedOutage: false,
     };
 }

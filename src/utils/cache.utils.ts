@@ -26,7 +26,7 @@ export interface CachedOperationalSnapshot {
 }
 
 const memoryCache = new Map<string, CacheEntry<unknown>>();
-const STORAGE_PREFIX = 'hg_cache_v7:';
+const STORAGE_PREFIX = 'hg_cache_v8:';
 
 export const CACHE_TTL = {
     TELEMETRY_MS: 5 * 60 * 1000,   // 5 min

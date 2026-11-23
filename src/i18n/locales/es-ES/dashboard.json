@@ -1,0 +1,61 @@
+{
+  "loading": {
+    "title": "Sincronizando Telemetría Hidrológica",
+    "subtitle": "Obteniendo lecturas de las estaciones de la ANA para {{city}}..."
+  },
+  "alertCallout": {
+    "severityPrefix": "ALERTA {{severity}}",
+    "affectedArea": "Zona Afectada: {{region}}",
+    "validUntil": "Válido hasta: {{date}}",
+    "viewOnMap": "Ver en el Mapa",
+    "guidelines": "Orientaciones ({{count}})"
+  },
+  "rivers": {
+    "title": "Nivel de los Ríos en Tiempo Real",
+    "activeStations_one": "{{count}} estación activa",
+    "activeStations_other": "{{count}} estaciones activas",
+    "unavailableBadge": "Dato no disponible",
+    "sourceLabel": "Fuente externa consultada:",
+    "sourceValue": "Agencia Nacional de Aguas y Saneamiento Básico (ANA — Servicio HidroWeb)",
+    "syncedAt": "- Sincronizado a las {{time}}",
+    "prevStations": "Ver estaciones anteriores",
+    "nextStations": "Ver más estaciones a la derecha",
+    "unavailableTitle": "Datos Hidrológicos Temporalmente No Disponibles",
+    "unavailableBody": "No fue posible obtener lecturas recientes de las estaciones telemétricas de la ANA para {{city}} ({{reason}}). El sistema no muestra valores simulados en el panel de telemetría para evitar una falsa sensación de normalidad.",
+    "checkingSource": "Verificando fuente...",
+    "retry": "Intentar Nuevamente"
+  },
+  "riverCard": {
+    "trendRising": "Tendencia: En ascenso",
+    "trendFalling": "Tendencia: En descenso",
+    "trendStable": "Tendencia: Estable",
+    "trendDelta": "{{sign}}{{cm}} cm / última lectura",
+    "trendNoSuddenChange": "Sin variación brusca",
+    "stalePill": "Desactualizado",
+    "staleTitle": "La última transmisión de esta estación ocurrió hace más de 3 horas.",
+    "currentLevel": "Nivel Actual",
+    "flowRate": "Caudal",
+    "notMeasured": "No medido",
+    "notMeasuredTitle": "La estación opera únicamente con sensor de nivel (regla limnimétrica)",
+    "capacity": "Capacidad",
+    "reading": "Lectura:"
+  },
+  "riverChart": {
+    "empty": "Sin historial telemétrico disponible en las últimas 24 horas.",
+    "title": "Nivel en las Últimas 24 Horas",
+    "provenance": "Fuente: {{source}} • Unidad: metros (m) • Última lectura:",
+    "selectAria": "Seleccionar estación para visualizar el historial de 24 horas",
+    "tooltipLevel": "Nivel",
+    "tooltipTime": "Horario: {{time}}",
+    "refAttention": "Atención {{value}}m",
+    "refWarning": "Alerta {{value}}m",
+    "refEmergency": "Emergencia {{value}}m"
+  },
+  "rain": {
+    "title": "Lluvia Acumulada",
+    "rainingNow": "Lloviendo Ahora",
+    "noRainNow": "Sin Lluvia Ahora",
+    "stationMeta": "Pluviómetro: {{station}} • Fuente: {{source}}",
+    "footer": "Unidad: milímetros (mm) • Escala de las probetas: 0 a {{maxScale}} mm • Última lectura recibida: {{time}}."
+  }
+}

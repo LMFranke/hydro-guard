@@ -1,5 +1,6 @@
 import { useState, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import {
     CircleMarker,
     GeoJSON,
@@ -16,6 +17,7 @@ import {
     ShieldAlert,
 } from 'lucide-react';
 import 'leaflet/dist/leaflet.css';
+import { LanguageSwitcher } from '../../components/ui';
 import { ENV } from '../../config/env';
 import {
     fetchAllCities,
@@ -33,6 +35,7 @@ const SC_CENTER: [number, number] = [-27.25, -50.35];
 const CITIES_CACHE_KEY = 'portal_cities_list';
 
 export function StatePortalPage() {
+    const { t, i18n } = useTranslation('portal');
     const navigate = useNavigate();
 
     const [cities, setCities] = useState<CityTenant[]>(
@@ -47,7 +50,10 @@ export function StatePortalPage() {
     );
 
     useEffect(() => {
-        document.title = 'HydroGuard | Portal Estadual de Defesa Civil - SC';
+        document.title = t('documentTitle');
+    }, [t]);
+
+    useEffect(() => {
         let isMounted = true;
 
         async function loadPortalData() {
@@ -129,13 +135,17 @@ export function StatePortalPage() {
     };
 
     const handleEachFeature = (feature: IbgeGeoJsonFeature, layer: Layer) => {
-        const officialName = feature.properties.municipalityName ?? 'Município';
+        const officialName =
+            feature.properties.municipalityName ?? t('map.defaultMunicipality');
         const normName = feature.properties.normalizedName ?? '';
         const matchedCity = activeCityByNormalizedName.get(normName);
 
         if (matchedCity) {
             layer.bindTooltip(
-                `📍 ${matchedCity.name} - ${matchedCity.state} • Monitoramento Ativo (Clique para acessar)`,
+                t('map.tooltipActive', {
+                    name: matchedCity.name,
+                    state: matchedCity.state,
+                }),
                 { sticky: true, className: 'hg-sc-tooltip' }
             );
 
@@ -156,7 +166,7 @@ export function StatePortalPage() {
                 },
             });
         } else {
-            layer.bindTooltip(`${officialName} (Não integrado)`, {
+            layer.bindTooltip(t('map.tooltipInactive', { name: officialName }), {
                 sticky: true,
                 className: 'hg-sc-tooltip',
             });
@@ -185,33 +195,36 @@ export function StatePortalPage() {
                         <ShieldAlert size={26} />
                     </div>
                     <div>
-                        <h1>HYDROGUARD • SANTA CATARINA</h1>
-                        <p>
-                            Plataforma Estadual de Monitoramento Hidrometeorológico e Defesa
-                            Civil
-                        </p>
+                        <h1>{t('header.title')}</h1>
+                        <p>{t('header.subtitle')}</p>
                     </div>
                 </div>
 
-                <div className="hg-portal-stats">
+                <div
+                    className="hg-portal-stats"
+                    style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: '0.75rem',
+                        flexWrap: 'wrap',
+                    }}
+                >
           <span className="hg-portal-stat-pill">
             <span className="hg-portal-stat-dot" />
-              {cities.length} Município(s) com Defesa Civil Integrada
+              {t('header.integratedCount', { count: cities.length })}
           </span>
+                    <LanguageSwitcher />
                 </div>
             </header>
 
             <main className="hg-portal-main">
                 <section
                     className="hg-portal-map-card"
-                    aria-label="Mapa de Divisões Municipais de Santa Catarina"
+                    aria-label={t('map.ariaLabel')}
                 >
                     <div className="hg-portal-map-overlay-info">
-                        <h2>Malha Municipal de Santa Catarina (IBGE)</h2>
-                        <p>
-                            Clique em um município destacado no mapa para abrir o painel da
-                            Defesa Civil local.
-                        </p>
+                        <h2>{t('map.title')}</h2>
+                        <p>{t('map.subtitle')}</p>
                     </div>
 
                     <MapContainer
@@ -227,7 +240,7 @@ export function StatePortalPage() {
 
                         {scMesh && (
                             <GeoJSON
-                                key={`sc-mesh-${cities.length}`}
+                                key={`sc-mesh-${cities.length}-${i18n.language}`}
                                 data={scMesh as never}
                                 style={(feature) =>
                                     getFeatureStyle(feature as IbgeGeoJsonFeature | undefined)
@@ -254,7 +267,10 @@ export function StatePortalPage() {
                                 }}
                             >
                                 <LeafletTooltip direction="top" className="hg-sc-tooltip">
-                                    {city.name} - {city.state} (Acessar Painel)
+                                    {t('map.markerTooltip', {
+                                        name: city.name,
+                                        state: city.state,
+                                    })}
                                 </LeafletTooltip>
                             </CircleMarker>
                         ))}
@@ -263,22 +279,19 @@ export function StatePortalPage() {
                     <div className="hg-portal-map-legend">
                         <div className="hg-portal-legend-row">
                             <span className="hg-portal-swatch-active" />
-                            <span>Defesa Civil Integrada (Clique para abrir)</span>
+                            <span>{t('map.legendActive')}</span>
                         </div>
                         <div className="hg-portal-legend-row">
                             <span className="hg-portal-swatch-inactive" />
-                            <span>Demais Municípios de SC (295 divisões)</span>
+                            <span>{t('map.legendInactive')}</span>
                         </div>
                     </div>
                 </section>
 
                 <aside className="hg-portal-sidebar">
                     <div className="hg-portal-sidebar-header">
-                        <h2>Municípios Monitorados</h2>
-                        <p>
-                            Selecione uma cidade para visualizar telemetria da ANA, radar e
-                            alertas.
-                        </p>
+                        <h2>{t('sidebar.title')}</h2>
+                        <p>{t('sidebar.subtitle')}</p>
                     </div>
 
                     <div className="hg-portal-search-box">
@@ -286,7 +299,7 @@ export function StatePortalPage() {
                         <input
                             type="text"
                             className="hg-portal-search-input"
-                            placeholder="Buscar município cadastrado..."
+                            placeholder={t('sidebar.searchPlaceholder')}
                             value={searchQuery}
                             onChange={(e) => setSearchQuery(e.target.value)}
                         />
@@ -302,7 +315,7 @@ export function StatePortalPage() {
                         >
                             <Loader2 size={28} className="hg-spinner-icon" />
                             <p style={{ marginTop: '0.5rem', fontSize: '0.85rem' }}>
-                                Carregando municípios do Supabase...
+                                {t('sidebar.loading')}
                             </p>
                         </div>
                     ) : (
@@ -323,12 +336,12 @@ export function StatePortalPage() {
                     </span>
                                         <span className="hg-portal-city-meta">
                       <MapPin size={13} />
-                      Rota: /{city.slug}
+                                            {t('sidebar.routeLabel', { slug: city.slug })}
                     </span>
                                     </div>
 
                                     <span className="hg-portal-city-action">
-                    Acessar <ArrowRight size={15} />
+                    {t('sidebar.accessAction')} <ArrowRight size={15} />
                   </span>
                                 </button>
                             ))}

@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { CircleMarker, Polyline, Tooltip, useMap } from 'react-leaflet';
 import L from 'leaflet';
+import { useTranslation } from 'react-i18next';
+import { formatNumber } from '../../../../../i18n';
 import {
     computeEffectiveWaterRiseMeters,
     fetchDecodedElevationTile,
@@ -344,6 +346,8 @@ export function FloodSimulationLayer({
         selectedStation
     );
 
+    const { t } = useTranslation('maps');
+
     useEffect(() => {
         const gridLayer = new TopographicFloodGridLayer({
             tileSize: 256,
@@ -380,7 +384,7 @@ export function FloodSimulationLayer({
             {isLoadingData && (
                 <div className="hg-sim-loading-pill" role="status">
                     <span className="hg-sim-loading-dot" />
-                    <span>Calculando malha topográfica e cotas das vias...</span>
+                    <span>{t('simulationLayer.loadingPill')}</span>
                 </div>
             )}
 
@@ -417,17 +421,17 @@ export function FloodSimulationLayer({
                         }}
                     >
                         <Tooltip sticky>
-                            <strong>{item.street.name}</strong> • Lâmina: +
-                            {item.waterDepthMeters.toLocaleString('pt-BR', {
-                                minimumFractionDigits: 2,
-                                maximumFractionDigits: 2,
+                            <strong>{item.street.name}</strong> •{' '}
+                            {t('simulationLayer.streetDepthTooltip', {
+                                depth: formatNumber(item.waterDepthMeters, {
+                                    minimumFractionDigits: 2,
+                                    maximumFractionDigits: 2,
+                                }),
+                                trigger: formatNumber(item.triggerQuotaMeters, {
+                                    minimumFractionDigits: 1,
+                                    maximumFractionDigits: 1,
+                                }),
                             })}
-                            m (Inunda aos{' '}
-                            {item.triggerQuotaMeters.toLocaleString('pt-BR', {
-                                minimumFractionDigits: 1,
-                                maximumFractionDigits: 1,
-                            })}
-                            m)
                         </Tooltip>
                     </Polyline>
                 ));
@@ -464,18 +468,21 @@ export function FloodSimulationLayer({
                     <Tooltip direction="top" offset={[0, -10]} permanent>
                         <strong>{inspectedDiagnostic.street.name}</strong> •{' '}
                         {inspectedDiagnostic.isFlooded
-                            ? `Alagada (+${inspectedDiagnostic.waterDepthMeters.toLocaleString(
-                                'pt-BR',
-                                {
+                            ? t('simulationLayer.inspectedFlooded', {
+                                depth: formatNumber(inspectedDiagnostic.waterDepthMeters, {
                                     minimumFractionDigits: 2,
-                                }
-                            )}m)`
-                            : `Segura (Alaga aos ${inspectedDiagnostic.triggerQuotaMeters.toLocaleString(
-                                'pt-BR',
-                                {
-                                    minimumFractionDigits: 1,
-                                }
-                            )}m)`}
+                                    maximumFractionDigits: 2,
+                                }),
+                            })
+                            : t('simulationLayer.inspectedSafe', {
+                                trigger: formatNumber(
+                                    inspectedDiagnostic.triggerQuotaMeters,
+                                    {
+                                        minimumFractionDigits: 1,
+                                        maximumFractionDigits: 1,
+                                    }
+                                ),
+                            })}
                     </Tooltip>
                 </CircleMarker>
             )}
@@ -491,8 +498,13 @@ export function FloodSimulationLayer({
                 }}
             >
                 <Tooltip direction="top" offset={[0, -10]} permanent>
-                    <strong>Régua Ativa: {selectedStation.stationName}</strong> (
-                    {simulatedLevel.toLocaleString('pt-BR', {
+                    <strong>
+                        {t('simulationLayer.activeGauge', {
+                            station: selectedStation.stationName,
+                        })}
+                    </strong>{' '}
+                    (
+                    {formatNumber(simulatedLevel, {
                         minimumFractionDigits: 1,
                         maximumFractionDigits: 1,
                     })}

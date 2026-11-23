@@ -1,0 +1,128 @@
+{
+  "header": {
+    "title": "Hazard Zone Mapping & Flood Quota Simulator",
+    "subtitle": "Satellite view of critical areas, ANA telemetry sensors, and flood simulation in {{city}}.",
+    "pickLocationActive": "Click on the Map to Pin...",
+    "pickLocation": "Pin Point on Map",
+    "newRiskZone": "New Risk Zone",
+    "confirmDeleteZone": "Are you sure you want to remove this risk zone?",
+    "minimizeMapTitle": "Minimize Map (Esc)",
+    "maximizeMapTitle": "Expand Map",
+    "minimizeMapAria": "Minimize Map",
+    "maximizeMapAria": "Expand Map to Fullscreen"
+  },
+  "fallbackStation": {
+    "riverName": "Hydrographic Basin ({{city}})",
+    "stationName": "Local Topographic Reference (No ANA Reading)",
+    "displayLabel": "Local Reference ({{city}})"
+  },
+  "controls": {
+    "floods": "Floods ({{count}})",
+    "landslides": "Landslides ({{count}})",
+    "simulator": "Quota Simulator",
+    "stations": "Stations ({{count}})"
+  },
+  "legend": {
+    "simulationTitle": "FLOOD QUOTAS",
+    "defaultTitle": "LEGEND",
+    "riskLevel": "{{level}} Risk",
+    "anaStation": "ANA Station"
+  },
+  "simulationBar": {
+    "regionAria": "Illustrative Flood Quota Simulation Controls",
+    "disclaimerPrefix": "ILLUSTRATIVE TOPOGRAPHIC SIMULATION:",
+    "disclaimerBody": "Calculated via HAND model over satellite elevation (AWS Terrarium DEM / SRTM 30m) and OpenStreetMap road network. Not an official validated hydrological forecast.",
+    "selectStationAria": "Select reference station for simulation",
+    "realLevelNow": "Real level now (ANA):",
+    "maxAlert": "Max Alert: {{value}}m",
+    "syncedWithCurrent": "Synced with current level",
+    "deltaVsCurrent": "{{sign}}{{delta}}m vs. current",
+    "levelLabel": "Level (meters):",
+    "simulatedLevelAria": "Simulated level in meters",
+    "resetTitle": "Reset simulator to the station's current real reading",
+    "currentLevelButton": "Current Level"
+  },
+  "streetSearch": {
+    "placeholder": "Search a street in {{city}}...",
+    "inputAria": "Search flood quota for a street in {{city}}",
+    "clearTitle": "Clear search",
+    "clearAria": "Clear street search",
+    "noResults": "No mapped street found for \"{{query}}\".",
+    "criticalQuota": "Critical quota: {{value}}m",
+    "safeTag": "Safe",
+    "urbanZone": "Urban Area",
+    "distanceToRiver": "{{meters}}m from river",
+    "closeDiagTitle": "Close street diagnostics",
+    "floodQuotaLabel": "Flooding Quota",
+    "waterDepthLabel": "Current Street Depth",
+    "safetyMarginLabel": "Safety Margin",
+    "floodedValue": "+{{depth}}m (Flooded)",
+    "safeMarginValue": "{{margin}}m clear",
+    "jumpToQuota": "Simulate This Street's Quota ({{value}}m)"
+  },
+  "impactedStreets": {
+    "panelAria": "Impacted Streets at Simulated Quota",
+    "title": "Impacted Streets",
+    "simulatedQuota": "Simulated quota:",
+    "expandTitle": "Expand street list",
+    "collapseTitle": "Collapse panel",
+    "criticalCount_one": "{{count}} Critical (≥1m)",
+    "criticalCount_other": "{{count}} Critical (≥1m)",
+    "warningCount_one": "{{count}} Moderate",
+    "warningCount_other": "{{count}} Moderate",
+    "loading": "Mapping elevation of municipal streets...",
+    "emptyTitle": "No streets flooded at this quota",
+    "emptyBody": "Increase the level on the slider to simulate water advancing across streets.",
+    "floodsAt": "Floods at {{value}}m",
+    "focus": "Focus"
+  },
+  "simulationLayer": {
+    "loadingPill": "Computing topographic mesh and street quotas...",
+    "streetDepthTooltip": "Depth: +{{depth}}m (Floods at {{trigger}}m)",
+    "inspectedFlooded": "Flooded (+{{depth}}m)",
+    "inspectedSafe": "Safe (Floods at {{trigger}}m)",
+    "activeGauge": "Active Gauge: {{station}}"
+  },
+  "riskZoneModal": {
+    "addTitle": "Add Risk Zone",
+    "editTitle": "Edit Risk Zone",
+    "saveError": "Error saving risk zone. Check the entered details and your session.",
+    "nameLabel": "Name / Location",
+    "namePlaceholder": "e.g., Morro do Ipiranga / Rua XV",
+    "typeLabel": "Hazard Type",
+    "typeFlood": "Flood / Inundation",
+    "typeLandslide": "Landslide / Slope",
+    "levelLabel": "Risk Level",
+    "levelLow": "Low",
+    "levelMedium": "Medium",
+    "levelHigh": "High",
+    "latLabel": "Latitude",
+    "lngLabel": "Longitude",
+    "radiusLabel": "Radius (m)",
+    "descriptionLabel": "Technical Description",
+    "descriptionPlaceholder": "Describe the location's history or vulnerability...",
+    "saving": "Saving...",
+    "saveChanges": "Save Changes",
+    "createZone": "Create Zone"
+  },
+  "riskZonePopup": {
+    "riskBadge": "{{level}} Risk",
+    "edit": "Edit",
+    "delete": "Delete"
+  },
+  "stationsLayer": {
+    "rainGauge": "Rain Gauge",
+    "fluviometricStation": "Stream Gauge Station",
+    "level": "Level",
+    "flowRate": "Flow Rate",
+    "rain24h": "24h Rain",
+    "reading": "Reading: {{date}}"
+  },
+  "alertsLayer": {
+    "tooltipPrefix": "ACTIVE ALERT: {{title}}",
+    "badgePrefix": "{{severity}} Alert",
+    "affectedArea": "Affected Area:",
+    "source": "Source: {{source}}",
+    "validUntil": "Valid until: {{date}}"
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "documentTitle": "HydroGuard | Santa Catarina State Civil Defense Portal",
+  "header": {
+    "title": "HYDROGUARD • SANTA CATARINA",
+    "subtitle": "State Hydrometeorological Monitoring and Civil Defense Platform",
+    "integratedCount_one": "{{count}} Municipality with Integrated Civil Defense",
+    "integratedCount_other": "{{count}} Municipalities with Integrated Civil Defense"
+  },
+  "map": {
+    "ariaLabel": "Santa Catarina Municipal Boundaries Map",
+    "title": "Santa Catarina Municipal Boundaries (IBGE)",
+    "subtitle": "Click a highlighted municipality on the map to open its local Civil Defense dashboard.",
+    "defaultMunicipality": "Municipality",
+    "tooltipActive": "📍 {{name}} - {{state}} • Active Monitoring (Click to open)",
+    "tooltipInactive": "{{name}} (Not integrated)",
+    "markerTooltip": "{{name}} - {{state}} (Open Dashboard)",
+    "legendActive": "Integrated Civil Defense (Click to open)",
+    "legendInactive": "Other SC Municipalities (295 divisions)"
+  },
+  "sidebar": {
+    "title": "Monitored Municipalities",
+    "subtitle": "Select a city to view ANA telemetry, weather radar, and official alerts.",
+    "searchPlaceholder": "Search registered municipality...",
+    "loading": "Loading municipalities...",
+    "routeLabel": "Route: /{{slug}}",
+    "accessAction": "Open"
+  }
+}

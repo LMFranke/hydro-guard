@@ -1,0 +1,28 @@
+{
+  "loading": {
+    "title": "Loading Weather Forecast",
+    "subtitle": "Fetching climate models for {{city}}..."
+  },
+  "forecast": {
+    "title": "Weather Forecast & History (10 Days)",
+    "subtitlePrefix": "Monitoring of the past 3 days and forecast for the next 7 days •",
+    "externalSourceLabel": "External source:",
+    "externalSourceValue": "Open-Meteo Forecast API (GFS/ECMWF Models) •",
+    "unitsLabel": "Units:",
+    "unitsValue": "°C and mm.",
+    "today": "TODAY",
+    "maxTempTitle": "Maximum Temperature",
+    "minTempTitle": "Minimum Temperature",
+    "rainLabel": "Rain:",
+    "chanceLabel": "Chance:"
+  },
+  "windy": {
+    "title": "Real-Time Weather Radar",
+    "subtitle": "Track clouds, rainfall, and storm movement via satellite in {{city}}.",
+    "exitFullscreenTitle": "Exit fullscreen (Esc)",
+    "enterFullscreenTitle": "Expand radar to fullscreen",
+    "exitFullscreen": "Minimize Map (Esc)",
+    "enterFullscreen": "Expand Map",
+    "iframeTitle": "Windy Rain Radar - {{city}}"
+  }
+}

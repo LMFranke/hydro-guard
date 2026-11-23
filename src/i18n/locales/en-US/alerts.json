@@ -1,0 +1,70 @@
+{
+  "header": {
+    "title": "Alert Center & Occurrence History",
+    "subtitle": "Official notices with full traceability of source, validity, and affected area in {{city}}.",
+    "activeTab": "Active Alerts ({{count}})",
+    "historyTab": "History ({{count}})",
+    "newAlertButton": "New Alert"
+  },
+  "empty": {
+    "activeTitle": "No Active Alerts at the Moment",
+    "activeBodyPrefix": "There are no active occurrences for {{city}}. You can review previous alerts in the",
+    "historyTitle": "No Records in History",
+    "historyBody": "Alerts closed by an operator or past their validity period will be archived and searchable here."
+  },
+  "card": {
+    "source": "Source: {{source}}",
+    "lifecycle": {
+      "ACTIVE": "ACTIVE",
+      "CLOSED": "CLOSED BY OPERATOR",
+      "EXPIRED": "EXPIRED"
+    },
+    "severity": "Severity: {{severity}}",
+    "closeButton": "Close Alert",
+    "closeTitle": "Close Alert and Move to History",
+    "affectedArea": "Affected Area:",
+    "issuedAt": "Issued:",
+    "updatedAt": "Last updated:",
+    "validUntil": "Valid until:",
+    "closedAt": "Closed at:",
+    "guidelinesTitle": "Public Safety Guidelines:",
+    "viewOnMap": "View Affected Area on Map",
+    "viewOnMapTitle": "View this alert marker on the Hazard Map",
+    "copyButton": "Copy Bulletin",
+    "copiedButton": "Bulletin Copied!",
+    "copyTitle": "Copy formatted bulletin to clipboard",
+    "shareWhatsApp": "Share on WhatsApp",
+    "shareWhatsAppTitle": "Share official alert on WhatsApp"
+  },
+  "modal": {
+    "title": "Issue New Official Alert",
+    "publishError": "Failed to publish alert. Verify that your coordinator session is still valid.",
+    "defaultSource": "Municipal Civil Defense ({{city}})",
+    "titleLabel": "Event Title",
+    "titlePlaceholder": "e.g., Overflow and Flooding Risk",
+    "severityLabel": "Severity Level",
+    "severityOptions": {
+      "WATCH": "Watch (Yellow)",
+      "WARNING": "Warning (Orange)",
+      "CRITICAL": "Critical / Emergency (Red)"
+    },
+    "validityLabel": "Validity Period",
+    "validityOptions": {
+      "6": "6 hours",
+      "12": "12 hours (Default)",
+      "24": "24 hours",
+      "48": "48 hours",
+      "72": "72 hours"
+    },
+    "regionLabel": "Region / Affected Area",
+    "regionPlaceholder": "e.g., Downtown and Riverbanks",
+    "sourceLabel": "Issuing Agency (Source)",
+    "sourcePlaceholder": "Civil Defense of {{city}}",
+    "descriptionLabel": "Event Description",
+    "descriptionPlaceholder": "Describe the current hydrometeorological situation...",
+    "instructionsLabel": "Safety Guidelines (one per line)",
+    "instructionsPlaceholder": "Avoid traveling through flooded areas\nTurn off electrical power if water rises\nCall 199 in case of emergency",
+    "publishing": "Publishing...",
+    "publishButton": "Publish Official Alert"
+  }
+}

@@ -1,5 +1,7 @@
+import i18n, { formatNumber } from '../i18n';
 import type {
     AlertData,
+    CityOperationalStatus,
     CityStatusSummary,
     ForecastSeverity,
     MapLayer,
@@ -14,6 +16,7 @@ import type {
     TelemetryStationMarker,
     WeatherType,
 } from '../types';
+import { formatAlertIssuedAt } from './date.utils';
 
 export const RIVER_STATUS_LABELS: Record<RiverStatus, string> = {
     CRITICAL: 'CRÍTICO',
@@ -32,7 +35,10 @@ export const RIVER_STATUS_BADGE_VARIANT: Record<
     BELOW: 'below',
 };
 
-export const OFFICIAL_ALERT_SEVERITY_LABELS: Record<OfficialAlertSeverity, string> = {
+export const OFFICIAL_ALERT_SEVERITY_LABELS: Record<
+    OfficialAlertSeverity,
+    string
+> = {
     CRITICAL: 'CRÍTICO',
     WARNING: 'ALERTA',
     WATCH: 'ATENÇÃO',
@@ -51,6 +57,70 @@ export const RISK_LEVEL_LABELS: Record<RiskLevel, string> = {
     LOW: 'Baixo',
 };
 
+const CITY_STATUS_KEYS = {
+    NORMAL: 'status.city.NORMAL',
+    WARNING: 'status.city.WARNING',
+    ALERT: 'status.city.ALERT',
+    CRITICAL: 'status.city.CRITICAL',
+    UNAVAILABLE: 'status.city.UNAVAILABLE',
+    STALE: 'status.city.STALE',
+    BELOW: 'status.city.NORMAL',
+} as const;
+
+const RIVER_STATUS_KEYS = {
+    CRITICAL: 'status.river.CRITICAL',
+    WARNING: 'status.river.WARNING',
+    NORMAL: 'status.river.NORMAL',
+    BELOW: 'status.river.BELOW',
+} as const;
+
+const ALERT_SEVERITY_KEYS = {
+    CRITICAL: 'status.alertSeverity.CRITICAL',
+    WARNING: 'status.alertSeverity.WARNING',
+    WATCH: 'status.alertSeverity.WATCH',
+} as const;
+
+const FORECAST_SEVERITY_KEYS = {
+    NORMAL: 'status.forecastSeverity.NORMAL',
+    WATCH: 'status.forecastSeverity.WATCH',
+    WARNING: 'status.forecastSeverity.WARNING',
+    DANGER: 'status.forecastSeverity.DANGER',
+} as const;
+
+const RISK_LEVEL_KEYS = {
+    HIGH: 'status.riskLevel.HIGH',
+    MEDIUM: 'status.riskLevel.MEDIUM',
+    LOW: 'status.riskLevel.LOW',
+} as const;
+
+const BULLETIN_HEADER_KEYS = {
+    CRITICAL: 'bulletin.header.CRITICAL',
+    WARNING: 'bulletin.header.WARNING',
+    WATCH: 'bulletin.header.WATCH',
+} as const;
+
+export function getCityStatusLabel(status: CityOperationalStatus): string {
+    return i18n.t(CITY_STATUS_KEYS[status], { ns: 'common' });
+}
+
+export function getRiverStatusLabel(status: RiverStatus): string {
+    return i18n.t(RIVER_STATUS_KEYS[status], { ns: 'common' });
+}
+
+export function getOfficialAlertSeverityLabel(
+    severity: OfficialAlertSeverity
+): string {
+    return i18n.t(ALERT_SEVERITY_KEYS[severity], { ns: 'common' });
+}
+
+export function getForecastSeverityLabel(severity: ForecastSeverity): string {
+    return i18n.t(FORECAST_SEVERITY_KEYS[severity], { ns: 'common' });
+}
+
+export function getRiskLevelLabel(level: RiskLevel): string {
+    return i18n.t(RISK_LEVEL_KEYS[level], { ns: 'common' });
+}
+
 export function evaluateCityGlobalStatus(
     rivers: RiverData[],
     alerts: AlertData[]
@@ -58,21 +128,21 @@ export function evaluateCityGlobalStatus(
     if (alerts.some((a) => a.severity === 'CRITICAL')) {
         return {
             status: 'CRITICAL',
-            label: 'Emergência',
+            label: getCityStatusLabel('CRITICAL'),
             badgeVariant: 'critical',
         };
     }
     if (alerts.some((a) => a.severity === 'WARNING')) {
         return {
             status: 'ALERT',
-            label: 'Alerta',
+            label: getCityStatusLabel('ALERT'),
             badgeVariant: 'warning',
         };
     }
     if (alerts.some((a) => a.severity === 'WATCH')) {
         return {
             status: 'WARNING',
-            label: 'Atenção',
+            label: getCityStatusLabel('WARNING'),
             badgeVariant: 'watch',
         };
     }
@@ -80,7 +150,7 @@ export function evaluateCityGlobalStatus(
     if (rivers.length === 0) {
         return {
             status: 'UNAVAILABLE',
-            label: 'Dado Indisponível',
+            label: getCityStatusLabel('UNAVAILABLE'),
             badgeVariant: 'neutral',
         };
     }
@@ -88,14 +158,14 @@ export function evaluateCityGlobalStatus(
     if (rivers.some((r) => r.status === 'CRITICAL')) {
         return {
             status: 'CRITICAL',
-            label: 'Emergência',
+            label: getCityStatusLabel('CRITICAL'),
             badgeVariant: 'critical',
         };
     }
     if (rivers.some((r) => r.status === 'WARNING')) {
         return {
             status: 'WARNING',
-            label: 'Atenção',
+            label: getCityStatusLabel('WARNING'),
             badgeVariant: 'warning',
         };
     }
@@ -103,14 +173,14 @@ export function evaluateCityGlobalStatus(
     if (rivers.every((r) => r.isStale)) {
         return {
             status: 'STALE',
-            label: 'Leitura Desatualizada',
+            label: getCityStatusLabel('STALE'),
             badgeVariant: 'watch',
         };
     }
 
     return {
         status: 'NORMAL',
-        label: 'Normal',
+        label: getCityStatusLabel('NORMAL'),
         badgeVariant: 'normal',
     };
 }
@@ -156,13 +226,9 @@ export function getRiskZoneColor(level: RiskLevel, layer: MapLayer): string {
             LOW: '#fcd34d',
         },
     };
-
     return palette[layer][level];
 }
 
-/**
- * Retorna a maior severidade entre os alertas ativos para estilizar o contador da Sidebar.
- */
 export function getHighestAlertSeverity(
     alerts: AlertData[]
 ): OfficialAlertSeverity | null {
@@ -172,42 +238,34 @@ export function getHighestAlertSeverity(
     return 'WATCH';
 }
 
-/**
- * Formata um alerta oficial em texto estruturado para divulgação no WhatsApp / Imprensa.
- */
 export function formatAlertBulletinText(
     alert: AlertData,
     cityDisplayName: string
 ): string {
-    const severityHeader: Record<OfficialAlertSeverity, string> = {
-        CRITICAL: '🚨 *ALERTA CRÍTICO - DEFESA CIVIL*',
-        WARNING: '⚠️ *AVISO DE ALERTA - DEFESA CIVIL*',
-        WATCH: 'ℹ️ *AVISO DE ATENÇÃO - DEFESA CIVIL*',
-    };
-
+    const header = i18n.t(BULLETIN_HEADER_KEYS[alert.severity], { ns: 'common' });
+    const issuedAtDisplay = alert.createdAtIso
+        ? formatAlertIssuedAt(alert.createdAtIso)
+        : alert.issuedAt;
     const guidelinesList = alert.instructions
         .map((item) => `• ${item}`)
         .join('\n');
 
     return [
-        `${severityHeader[alert.severity]} (${cityDisplayName})`,
+        `${header} (${cityDisplayName})`,
         '',
-        `*Ocorrência:* ${alert.title}`,
-        `*Região Afetada:* ${alert.region}`,
-        `*Emitido em:* ${alert.issuedAt}`,
+        `*${i18n.t('bulletin.occurrence', { ns: 'common' })}:* ${alert.title}`,
+        `*${i18n.t('bulletin.affectedRegion', { ns: 'common' })}:* ${alert.region}`,
+        `*${i18n.t('bulletin.issuedAt', { ns: 'common' })}:* ${issuedAtDisplay}`,
         '',
-        `*Descrição:* ${alert.description}`,
+        `*${i18n.t('bulletin.description', { ns: 'common' })}:* ${alert.description}`,
         '',
-        '*Orientações de Segurança:*',
+        `*${i18n.t('bulletin.guidelines', { ns: 'common' })}:*`,
         guidelinesList,
         '',
-        `🔗 _Monitoramento em tempo real via HydroGuard (${cityDisplayName})_`,
+        `_${i18n.t('bulletin.footer', { ns: 'common', city: cityDisplayName })}_`,
     ].join('\n');
 }
 
-/**
- * Gera a URL oficial de compartilhamento do WhatsApp com o comunicado codificado.
- */
 export function buildWhatsAppShareUrl(
     alert: AlertData,
     cityDisplayName: string
@@ -216,10 +274,6 @@ export function buildWhatsAppShareUrl(
     return `https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`;
 }
 
-/**
- * Constrói as 5 faixas de cota da Defesa Civil garantindo que o nível normal de operação
- * da estação (mesmo em barragens/PCHs com níveis > 15m) fique na faixa de Normalidade.
- */
 export function buildSimulationQuotaBrackets(
     thresholds: RiverThresholds,
     currentLevel: number,
@@ -229,55 +283,72 @@ export function buildSimulationQuotaBrackets(
     const warning = Number(thresholds.warning.toFixed(2));
     const emergency = Number(thresholds.emergency.toFixed(2));
 
-    // Se o nível atual for menor que a cota de atenção, a faixa de Observação deve começar
-    // acima do nível normal atual, evitando classificar o nível normal como "Observação"
     const defaultObservation = attention * 0.8;
     const observationRaw =
         currentLevel < attention && currentLevel >= defaultObservation
             ? currentLevel + (attention - currentLevel) * 0.45
             : Math.max(minScaleMeters + 0.5, defaultObservation);
-
     const observation = Number(observationRaw.toFixed(2));
+
     const fmt = (val: number) =>
-        val.toLocaleString('pt-BR', { maximumFractionDigits: 2 });
+        formatNumber(val, { maximumFractionDigits: 2 });
 
     return [
         {
             status: 'NORMAL',
-            label: 'Normalidade',
-            rangeText: `de ${fmt(minScaleMeters)}m a ${fmt(observation)}m`,
+            label: i18n.t('quota.NORMAL', { ns: 'common' }),
+            rangeText: i18n.t('quota.rangeBetween', {
+                ns: 'common',
+                min: fmt(minScaleMeters),
+                max: fmt(observation),
+            }),
             minMeters: minScaleMeters,
             maxMeters: observation,
             color: '#10b981',
         },
         {
             status: 'OBSERVATION',
-            label: 'Observação',
-            rangeText: `de ${fmt(observation)}m a ${fmt(attention)}m`,
+            label: i18n.t('quota.OBSERVATION', { ns: 'common' }),
+            rangeText: i18n.t('quota.rangeBetween', {
+                ns: 'common',
+                min: fmt(observation),
+                max: fmt(attention),
+            }),
             minMeters: observation,
             maxMeters: attention,
             color: '#eab308',
         },
         {
             status: 'ATTENTION',
-            label: 'Atenção',
-            rangeText: `de ${fmt(attention)}m a ${fmt(warning)}m`,
+            label: i18n.t('quota.ATTENTION', { ns: 'common' }),
+            rangeText: i18n.t('quota.rangeBetween', {
+                ns: 'common',
+                min: fmt(attention),
+                max: fmt(warning),
+            }),
             minMeters: attention,
             maxMeters: warning,
             color: '#f97316',
         },
         {
             status: 'ALERT',
-            label: 'Alerta',
-            rangeText: `de ${fmt(warning)}m a ${fmt(emergency)}m`,
+            label: i18n.t('quota.ALERT', { ns: 'common' }),
+            rangeText: i18n.t('quota.rangeBetween', {
+                ns: 'common',
+                min: fmt(warning),
+                max: fmt(emergency),
+            }),
             minMeters: warning,
             maxMeters: emergency,
             color: '#ef4444',
         },
         {
             status: 'MAX_ALERT',
-            label: 'Alerta Máximo',
-            rangeText: `acima de ${fmt(emergency)}m`,
+            label: i18n.t('quota.MAX_ALERT', { ns: 'common' }),
+            rangeText: i18n.t('quota.rangeAbove', {
+                ns: 'common',
+                min: fmt(emergency),
+            }),
             minMeters: emergency,
             maxMeters: null,
             color: '#9333ea',
@@ -285,10 +356,6 @@ export function buildSimulationQuotaBrackets(
     ];
 }
 
-/**
- * Gera a lista de perfis de simulação para todas as estações fluviométricas da cidade,
- * calculando dinamicamente os limites mínimo/máximo do slider e as cotas de cada estação.
- */
 function normalizeTextSimple(text: string): string {
     return text
         .normalize('NFD')
@@ -313,10 +380,6 @@ function calculateDistanceKmBetween(
     return R * (2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)));
 }
 
-/**
- * Gera os perfis de simulação utilizando exclusivamente estações reais da ANA,
- * priorizando as estações localizadas dentro do território do município atual.
- */
 export function buildSimulationStationProfiles(
     rivers: RiverData[],
     historyData: RiverHistoryData[],
@@ -330,28 +393,22 @@ export function buildSimulationStationProfiles(
 
     const normCity = normalizeTextSimple(cityName.split('-')[0] ?? cityName);
     const MAX_LOCAL_CITY_RADIUS_KM = 10.0;
-
     const markerMap = new Map<string, TelemetryStationMarker>();
     for (const m of stationMarkers) {
         markerMap.set(m.stationCode, m);
     }
 
-    // 1. Filtra estações reais localizadas dentro do município atual
     const localRivers = rivers.filter((river) => {
         const normLocation = normalizeTextSimple(river.location);
-
         if (normCity.length >= 3 && normLocation.includes(normCity)) {
             return true;
         }
-
         const parentheticalMatch = normLocation.match(/\(([^)]+)\)$/);
         if (parentheticalMatch && !parentheticalMatch[1].includes(normCity)) {
             return false;
         }
-
         const marker = markerMap.get(river.id);
         if (!marker) return false;
-
         return (
             calculateDistanceKmBetween(cityCenter, marker.coordinates) <=
             MAX_LOCAL_CITY_RADIUS_KM
@@ -376,13 +433,11 @@ export function buildSimulationStationProfiles(
         const aHasCityName = normalizeTextSimple(a.location).includes(normCity);
         const bHasCityName = normalizeTextSimple(b.location).includes(normCity);
         if (aHasCityName !== bHasCityName) return aHasCityName ? -1 : 1;
-
         const aIsBarramento =
             a.location.toUpperCase().includes('BARRAMENTO') || a.currentLevel > 15;
         const bIsBarramento =
             b.location.toUpperCase().includes('BARRAMENTO') || b.currentLevel > 15;
         if (aIsBarramento !== bIsBarramento) return aIsBarramento ? 1 : -1;
-
         return 0;
     });
 
@@ -413,7 +468,6 @@ export function buildSimulationStationProfiles(
                 Math.floor(Math.min(currentLevel, thresholds.attention) - 4)
             )
             : 0;
-
         const highestReference = Math.max(thresholds.emergency, currentLevel);
         const maxScaleMeters = isHighElevationStation
             ? Math.ceil(highestReference + 4)
@@ -447,9 +501,6 @@ export function buildSimulationStationProfiles(
     });
 }
 
-/**
- * Avalia em qual faixa de cota um determinado nível (em metros) se enquadra.
- */
 export function evaluateSimulationQuota(
     levelMeters: number,
     brackets: SimulationQuotaBracket[]

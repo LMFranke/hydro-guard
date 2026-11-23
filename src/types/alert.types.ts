@@ -32,6 +32,10 @@ export interface AlertData {
     updatedAt: string;
     expiresAt: string | null;
     closedAt: string | null;
+    createdAtIso: string;
+    updatedAtIso: string;
+    expiresAtIso: string | null;
+    closedAtIso: string | null;
     lifecycleStatus: AlertLifecycleStatus;
     coordinates: [number, number] | null;
 }

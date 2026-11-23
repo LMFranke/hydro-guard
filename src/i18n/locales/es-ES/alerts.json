@@ -1,0 +1,70 @@
+{
+  "header": {
+    "title": "Central de Alertas e Historial de Eventos",
+    "subtitle": "Avisos oficiales con trazabilidad de origen, vigencia y zona afectada en {{city}}.",
+    "activeTab": "Alertas Activas ({{count}})",
+    "historyTab": "Historial ({{count}})",
+    "newAlertButton": "Nueva Alerta"
+  },
+  "empty": {
+    "activeTitle": "Ninguna Alerta Activa en Este Momento",
+    "activeBodyPrefix": "No hay eventos vigentes para {{city}}. Puede consultar alertas anteriores en la pestaña",
+    "historyTitle": "Sin Registros en el Historial",
+    "historyBody": "Las alertas cerradas por el operador o cuyo plazo de vigencia haya expirado quedarán archivadas y disponibles para consulta aquí."
+  },
+  "card": {
+    "source": "Origen: {{source}}",
+    "lifecycle": {
+      "ACTIVE": "VIGENTE / ACTIVA",
+      "CLOSED": "CERRADA POR EL OPERADOR",
+      "EXPIRED": "PLAZO EXPIRADO"
+    },
+    "severity": "Severidad: {{severity}}",
+    "closeButton": "Cerrar Alerta",
+    "closeTitle": "Cerrar Alerta y Mover al Historial",
+    "affectedArea": "Zona Afectada:",
+    "issuedAt": "Emisión:",
+    "updatedAt": "Última actualización:",
+    "validUntil": "Vigencia:",
+    "closedAt": "Cerrada el:",
+    "guidelinesTitle": "Orientaciones de Seguridad para la Población:",
+    "viewOnMap": "Ver Zona Afectada en el Mapa",
+    "viewOnMapTitle": "Visualizar la ubicación de esta alerta en el Mapa de Riesgo",
+    "copyButton": "Copiar Comunicado",
+    "copiedButton": "¡Comunicado Copiado!",
+    "copyTitle": "Copiar boletín formateado al portapapeles",
+    "shareWhatsApp": "Compartir por WhatsApp",
+    "shareWhatsAppTitle": "Compartir alerta oficial por WhatsApp"
+  },
+  "modal": {
+    "title": "Emitir Nueva Alerta Oficial",
+    "publishError": "Error al publicar la alerta. Verifique que su sesión de coordinador siga siendo válida.",
+    "defaultSource": "Defensa Civil Municipal ({{city}})",
+    "titleLabel": "Título del Evento",
+    "titlePlaceholder": "Ej.: Riesgo de Desborde e Inundación",
+    "severityLabel": "Nivel de Gravedad",
+    "severityOptions": {
+      "WATCH": "Atención (Amarillo)",
+      "WARNING": "Alerta (Naranja)",
+      "CRITICAL": "Crítico / Emergencia (Rojo)"
+    },
+    "validityLabel": "Plazo de Vigencia",
+    "validityOptions": {
+      "6": "6 horas",
+      "12": "12 horas (Estándar)",
+      "24": "24 horas",
+      "48": "48 horas",
+      "72": "72 horas"
+    },
+    "regionLabel": "Región / Zona Afectada",
+    "regionPlaceholder": "Ej.: Barrio Centro y Márgenes del Río",
+    "sourceLabel": "Organismo Emisor (Origen)",
+    "sourcePlaceholder": "Defensa Civil de {{city}}",
+    "descriptionLabel": "Descripción del Evento",
+    "descriptionPlaceholder": "Describa la situación hidrometeorológica actual...",
+    "instructionsLabel": "Orientaciones de Seguridad (una por línea)",
+    "instructionsPlaceholder": "Evite transitar por zonas inundadas\nDesconecte la red eléctrica si el agua avanza\nLlame al 199 en caso de emergencia",
+    "publishing": "Publicando...",
+    "publishButton": "Publicar Alerta Oficial"
+  }
+}

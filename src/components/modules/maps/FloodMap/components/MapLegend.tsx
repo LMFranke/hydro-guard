@@ -1,10 +1,11 @@
+import { useTranslation } from 'react-i18next';
 import { AlertTriangle, Waves } from 'lucide-react';
 import type {
     MapViewMode,
     SimulationQuotaBracket,
     SimulationQuotaStatus,
 } from '../../../../../types';
-import { getRiskZoneColor, RISK_LEVEL_LABELS } from '../../../../../utils';
+import { getRiskLevelLabel, getRiskZoneColor } from '../../../../../utils';
 
 interface MapLegendProps {
     activeMode: MapViewMode;
@@ -19,6 +20,7 @@ export function MapLegend({
                               quotaBrackets = [],
                               activeQuotaStatus,
                           }: MapLegendProps) {
+    const { t } = useTranslation('maps');
     const isSimulation = activeMode === 'SIMULATION';
 
     return (
@@ -29,7 +31,9 @@ export function MapLegend({
         >
             <div className="hg-legend-header">
                 {isSimulation ? <Waves size={16} /> : <AlertTriangle size={16} />}
-                <span>{isSimulation ? 'COTAS DE INUNDAÇÃO' : 'LEGENDA'}</span>
+                <span>
+          {isSimulation ? t('legend.simulationTitle') : t('legend.defaultTitle')}
+        </span>
             </div>
 
             <div className="hg-legend-body">
@@ -62,14 +66,16 @@ export function MapLegend({
                         backgroundColor: getRiskZoneColor(lvl, activeMode),
                     }}
                 />
-                            <span>Risco {RISK_LEVEL_LABELS[lvl]}</span>
+                            <span>
+                  {t('legend.riskLevel', { level: getRiskLevelLabel(lvl) })}
+                </span>
                         </div>
                     ))}
 
                 {showStations && (
                     <div className="hg-legend-item">
                         <span className="hg-legend-station-dot" />
-                        <span>Estação ANA</span>
+                        <span>{t('legend.anaStation')}</span>
                     </div>
                 )}
             </div>

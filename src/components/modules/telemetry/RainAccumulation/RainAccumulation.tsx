@@ -1,4 +1,6 @@
+import { useTranslation } from 'react-i18next';
 import { CloudRain } from 'lucide-react';
+import { formatNumber } from '../../../../i18n';
 import type { RainGaugeData } from '../../../../types';
 import { Badge } from '../../../ui';
 import './RainAccumulation.css';
@@ -8,23 +10,28 @@ interface RainAccumulationProps {
 }
 
 export function RainAccumulation({ data }: RainAccumulationProps) {
+    const { t } = useTranslation('dashboard');
+
     return (
         <section className="hg-rain-section" aria-labelledby="rain-title">
             <header className="hg-rain-header">
                 <div className="hg-rain-title-group">
                     <CloudRain size={24} className="hg-rain-icon" strokeWidth={2.5} />
                     <h2 id="rain-title" className="hg-section-title">
-                        Chuva Acumulada
+                        {t('rain.title')}
                     </h2>
                 </div>
 
                 <Badge variant={data.isRainingNow ? 'below' : 'neutral'}>
-                    {data.isRainingNow ? 'Chovendo Agora' : 'Sem Chuva Agora'}
+                    {data.isRainingNow ? t('rain.rainingNow') : t('rain.noRainNow')}
                 </Badge>
             </header>
 
             <p className="hg-rain-station">
-                Pluviômetro: {data.stationName} • Fonte: {data.source}
+                {t('rain.stationMeta', {
+                    station: data.stationName,
+                    source: data.source,
+                })}
             </p>
 
             <div className="hg-tubes-container">
@@ -53,7 +60,7 @@ export function RainAccumulation({ data }: RainAccumulationProps) {
 
                             <div className="hg-tube-labels">
                 <span className="hg-tube-value">
-                  {measurement.value.toLocaleString('pt-BR', {
+                  {formatNumber(measurement.value, {
                       minimumFractionDigits: 1,
                       maximumFractionDigits: 1,
                   })}
@@ -70,8 +77,10 @@ export function RainAccumulation({ data }: RainAccumulationProps) {
 
             <footer className="hg-rain-footer">
                 <p>
-                    Unidade: milímetros (mm) • Escala das provetas: 0 a {data.maxScale}{' '}
-                    mm • Última leitura recebida: {data.lastUpdated}.
+                    {t('rain.footer', {
+                        maxScale: data.maxScale,
+                        time: data.lastUpdated,
+                    })}
                 </p>
             </footer>
         </section>

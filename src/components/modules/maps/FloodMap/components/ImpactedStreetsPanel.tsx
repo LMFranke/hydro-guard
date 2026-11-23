@@ -1,4 +1,5 @@
 import { memo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
     AlertTriangle,
     CheckCircle2,
@@ -7,6 +8,7 @@ import {
     MapPin,
     Navigation,
 } from 'lucide-react';
+import { formatNumber } from '../../../../../i18n';
 import type {
     ImpactedStreetEvaluation,
     StreetFloodSeverity,
@@ -21,13 +23,10 @@ interface ImpactedStreetsPanelProps {
     onSelectStreet: (streetId: string, coords: [number, number]) => void;
 }
 
-const SEVERITY_META: Record<
-    StreetFloodSeverity,
-    { label: string; cssClass: string }
-> = {
-    CRITICAL: { label: 'Submersão Severa', cssClass: 'critical' },
-    WARNING: { label: 'Alagada', cssClass: 'warning' },
-    WATCH: { label: 'Lâmina Rasa', cssClass: 'watch' },
+const SEVERITY_CSS: Record<StreetFloodSeverity, string> = {
+    CRITICAL: 'critical',
+    WARNING: 'warning',
+    WATCH: 'watch',
 };
 
 export const ImpactedStreetsPanel = memo(function ImpactedStreetsPanel({
@@ -38,6 +37,7 @@ export const ImpactedStreetsPanel = memo(function ImpactedStreetsPanel({
                                                                            isLoading,
                                                                            onSelectStreet,
                                                                        }: ImpactedStreetsPanelProps) {
+    const { t } = useTranslation('maps');
     const [isCollapsed, setIsCollapsed] = useState(false);
 
     const criticalCount = impactedStreets.filter(
@@ -50,7 +50,7 @@ export const ImpactedStreetsPanel = memo(function ImpactedStreetsPanel({
     return (
         <aside
             className={`hg-sim-streets-panel ${isCollapsed ? 'is-collapsed' : ''}`}
-            aria-label="Vias Atingidas na Cota Simulada"
+            aria-label={t('impactedStreets.panelAria')}
         >
             <header className="hg-sim-streets-header">
                 <div className="hg-sim-streets-title-group">
@@ -61,11 +61,11 @@ export const ImpactedStreetsPanel = memo(function ImpactedStreetsPanel({
                         }
                     />
                     <div>
-                        <h3>Vias Atingidas</h3>
+                        <h3>{t('impactedStreets.title')}</h3>
                         <span>
-              Cota simulada:{' '}
+              {t('impactedStreets.simulatedQuota')}{' '}
                             <strong>
-                {simulatedLevel.toLocaleString('pt-BR', {
+                {formatNumber(simulatedLevel, {
                     minimumFractionDigits: 1,
                     maximumFractionDigits: 1,
                 })}
@@ -87,9 +87,15 @@ export const ImpactedStreetsPanel = memo(function ImpactedStreetsPanel({
                         type="button"
                         className="hg-sim-collapse-btn"
                         onClick={() => setIsCollapsed((prev) => !prev)}
-                        title={isCollapsed ? 'Expandir lista de ruas' : 'Recolher painel'}
+                        title={
+                            isCollapsed
+                                ? t('impactedStreets.expandTitle')
+                                : t('impactedStreets.collapseTitle')
+                        }
                         aria-label={
-                            isCollapsed ? 'Expandir lista de ruas' : 'Recolher painel'
+                            isCollapsed
+                                ? t('impactedStreets.expandTitle')
+                                : t('impactedStreets.collapseTitle')
                         }
                     >
                         {isCollapsed ? <ChevronDown size={16} /> : <ChevronUp size={16} />}
@@ -102,33 +108,30 @@ export const ImpactedStreetsPanel = memo(function ImpactedStreetsPanel({
                     {impactedStreets.length > 0 && (
                         <div className="hg-sim-streets-summary">
               <span className="hg-sim-summary-chip critical">
-                {criticalCount} Crítica(s) (&ge;1m)
+                {t('impactedStreets.criticalCount', { count: criticalCount })}
               </span>
                             <span className="hg-sim-summary-chip warning">
-                {warningCount} Moderada(s)
+                {t('impactedStreets.warningCount', { count: warningCount })}
               </span>
                         </div>
                     )}
 
                     {isLoading ? (
                         <div className="hg-sim-streets-empty">
-                            <p>Mapeando altimetria das vias do município...</p>
+                            <p>{t('impactedStreets.loading')}</p>
                         </div>
                     ) : impactedStreets.length === 0 ? (
                         <div className="hg-sim-streets-empty">
                             <CheckCircle2 size={28} className="hg-sim-safe-icon" />
-                            <strong>Nenhuma via alagada nesta cota</strong>
-                            <p>
-                                Aumente o nível no controle deslizante para simular o avanço da
-                                água sobre as ruas.
-                            </p>
+                            <strong>{t('impactedStreets.emptyTitle')}</strong>
+                            <p>{t('impactedStreets.emptyBody')}</p>
                         </div>
                     ) : (
                         <ul className="hg-sim-streets-list">
                             {impactedStreets.map((item) => {
                                 const { street, triggerQuotaMeters, waterDepthMeters, severity } =
                                     item;
-                                const sevMeta = SEVERITY_META[severity];
+                                const cssClass = SEVERITY_CSS[severity];
                                 const isSelected = street.id === selectedStreetId;
 
                                 return (
@@ -137,7 +140,7 @@ export const ImpactedStreetsPanel = memo(function ImpactedStreetsPanel({
                                             type="button"
                                             className={`hg-sim-street-item ${
                                                 isSelected ? 'is-selected' : ''
-                                            } border-${sevMeta.cssClass}`}
+                                            } border-${cssClass}`}
                                             onClick={() =>
                                                 onSelectStreet(street.id, street.focusPoint)
                                             }
@@ -151,28 +154,28 @@ export const ImpactedStreetsPanel = memo(function ImpactedStreetsPanel({
                                                     {street.neighborhood
                                                         ? `${street.neighborhood} • `
                                                         : ''}
-                                                    Inunda aos{' '}
-                                                    {triggerQuotaMeters.toLocaleString('pt-BR', {
-                                                        minimumFractionDigits: 1,
-                                                        maximumFractionDigits: 1,
+                                                    {t('impactedStreets.floodsAt', {
+                                                        value: formatNumber(triggerQuotaMeters, {
+                                                            minimumFractionDigits: 1,
+                                                            maximumFractionDigits: 1,
+                                                        }),
                                                     })}
-                                                    m
                         </span>
                                             </div>
 
                                             <div className="hg-sim-street-metrics">
                         <span
-                            className={`hg-sim-depth-badge ${sevMeta.cssClass}`}
+                            className={`hg-sim-depth-badge ${cssClass}`}
                         >
                           +
-                            {waterDepthMeters.toLocaleString('pt-BR', {
+                            {formatNumber(waterDepthMeters, {
                                 minimumFractionDigits: 2,
                                 maximumFractionDigits: 2,
                             })}
                             m
                         </span>
                                                 <span className="hg-sim-focus-hint">
-                          <Navigation size={10} /> Focar
+                          <Navigation size={10} /> {t('impactedStreets.focus')}
                         </span>
                                             </div>
                                         </button>

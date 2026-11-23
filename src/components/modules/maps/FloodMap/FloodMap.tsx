@@ -1,4 +1,5 @@
 import { useState, useEffect, useMemo, useDeferredValue } from 'react';
+import { useTranslation } from 'react-i18next';
 import { MapContainer, TileLayer } from 'react-leaflet';
 import { MapPin, Maximize2, Minimize2, Plus } from 'lucide-react';
 import 'leaflet/dist/leaflet.css';
@@ -18,6 +19,7 @@ import type {
     SimulationStationProfile,
 } from '../../../../types';
 import {
+    buildSimulationQuotaBrackets,
     buildSimulationStationProfiles,
     evaluateSimulationQuota,
 } from '../../../../utils';
@@ -41,6 +43,7 @@ import { TelemetryStationsLayer } from './layers/TelemetryStationsLayer';
 import './FloodMap.css';
 
 export function FloodMap() {
+    const { t } = useTranslation(['maps', 'common']);
     const { tenant, citySlug, coordinates, cityDisplayName } = useTenant();
     const { isCoordinator } = useAuth();
     const {
@@ -56,74 +59,48 @@ export function FloodMap() {
 
     const [cityLat, cityLng] = coordinates;
 
-    const simulationStations = useMemo(
-        () =>
-            buildSimulationStationProfiles(
-                rivers,
-                historyData,
-                stationMarkers,
-                coordinates,
-                tenant?.name ?? cityDisplayName
-            ),
-        [rivers, historyData, stationMarkers, coordinates, tenant?.name, cityDisplayName]
-    );
+    const simulationStations = useMemo(() => {
+        const profiles = buildSimulationStationProfiles(
+            rivers,
+            historyData,
+            stationMarkers,
+            coordinates,
+            tenant?.name ?? cityDisplayName
+        );
+        return profiles.map((profile) => ({
+            ...profile,
+            brackets: profile.brackets.map((bracket) => ({
+                ...bracket,
+                label: t(`common:quota.${bracket.status}`),
+            })),
+        }));
+    }, [
+        rivers,
+        historyData,
+        stationMarkers,
+        coordinates,
+        tenant?.name,
+        cityDisplayName,
+        t,
+    ]);
 
     const defaultSimulationStation = useMemo<SimulationStationProfile>(() => {
         const defaultThresholds = { attention: 4.0, warning: 6.0, emergency: 8.0 };
+        const cityLabel = tenant?.name ?? cityDisplayName;
+
         return {
             stationId: `sim-fallback-${citySlug}`,
-            riverName: `Bacia Hidrográfica (${tenant?.name ?? cityDisplayName})`,
-            stationName: 'Referência Topográfica Local (Sem Leitura ANA)',
-            displayLabel: `Referência Local (${tenant?.name ?? cityDisplayName})`,
+            riverName: t('maps:fallbackStation.riverName', { city: cityLabel }),
+            stationName: t('maps:fallbackStation.stationName'),
+            displayLabel: t('maps:fallbackStation.displayLabel', { city: cityLabel }),
             coordinates,
             currentLevel: 2.0,
             minScaleMeters: 0,
             maxScaleMeters: 12,
             thresholds: defaultThresholds,
-            brackets: [
-                {
-                    status: 'NORMAL',
-                    label: 'Normalidade',
-                    rangeText: 'de 0m a 3,2m',
-                    minMeters: 0,
-                    maxMeters: 3.2,
-                    color: '#10b981',
-                },
-                {
-                    status: 'OBSERVATION',
-                    label: 'Observação',
-                    rangeText: 'de 3,2m a 4m',
-                    minMeters: 3.2,
-                    maxMeters: 4.0,
-                    color: '#eab308',
-                },
-                {
-                    status: 'ATTENTION',
-                    label: 'Atenção',
-                    rangeText: 'de 4m a 6m',
-                    minMeters: 4.0,
-                    maxMeters: 6.0,
-                    color: '#f97316',
-                },
-                {
-                    status: 'ALERT',
-                    label: 'Alerta',
-                    rangeText: 'de 6m a 8m',
-                    minMeters: 6.0,
-                    maxMeters: 8.0,
-                    color: '#ef4444',
-                },
-                {
-                    status: 'MAX_ALERT',
-                    label: 'Alerta Máximo',
-                    rangeText: 'acima de 8m',
-                    minMeters: 8.0,
-                    maxMeters: null,
-                    color: '#9333ea',
-                },
-            ],
+            brackets: buildSimulationQuotaBrackets(defaultThresholds, 2.0, 0),
         };
-    }, [citySlug, tenant?.name, cityDisplayName, coordinates]);
+    }, [citySlug, tenant?.name, cityDisplayName, coordinates, t]);
 
     const effectiveSimulationStations =
         simulationStations.length > 0
@@ -352,7 +329,7 @@ export function FloodMap() {
     };
 
     const handleDeleteZone = async (id: string) => {
-        if (!window.confirm('Deseja realmente remover esta área de risco?')) return;
+        if (!window.confirm(t('maps:header.confirmDeleteZone'))) return;
         await removeRiskZone(id);
     };
 
@@ -369,12 +346,11 @@ export function FloodMap() {
             <header className="hg-section-header">
                 <div>
                     <h2 id="map-title" className="hg-section-title">
-                        Mapeamento de Áreas de Risco e Simulador de Cotas
+                        {t('maps:header.title')}
                     </h2>
                     {!isMaximized && (
                         <p className="hg-section-subtitle">
-                            Visualização por satélite de pontos críticos, sensores da ANA e
-                            simulação de inundação em {cityDisplayName}.
+                            {t('maps:header.subtitle', { city: cityDisplayName })}
                         </p>
                     )}
                 </div>
@@ -387,8 +363,8 @@ export function FloodMap() {
                             onClick={() => setIsPickingLocation((prev) => !prev)}
                         >
                             {isPickingLocation
-                                ? 'Clique no Mapa para Marcar...'
-                                : 'Marcar Ponto no Mapa'}
+                                ? t('maps:header.pickLocationActive')
+                                : t('maps:header.pickLocation')}
                         </Button>
 
                         <Button
@@ -396,7 +372,7 @@ export function FloodMap() {
                             leftIcon={<Plus size={18} />}
                             onClick={() => openCreateModal()}
                         >
-                            Nova Área de Risco
+                            {t('maps:header.newRiskZone')}
                         </Button>
                     </div>
                 )}
@@ -513,9 +489,15 @@ export function FloodMap() {
                     type="button"
                     className="hg-map-fullscreen-fab"
                     onClick={() => setIsMaximized((prev) => !prev)}
-                    title={isMaximized ? 'Reduzir Mapa (Esc)' : 'Expandir Mapa'}
+                    title={
+                        isMaximized
+                            ? t('maps:header.minimizeMapTitle')
+                            : t('maps:header.maximizeMapTitle')
+                    }
                     aria-label={
-                        isMaximized ? 'Reduzir Mapa' : 'Expandir Mapa em Tela Cheia'
+                        isMaximized
+                            ? t('maps:header.minimizeMapAria')
+                            : t('maps:header.maximizeMapAria')
                     }
                 >
                     {isMaximized ? <Minimize2 size={18} /> : <Maximize2 size={18} />}

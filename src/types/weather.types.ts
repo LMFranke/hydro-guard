@@ -16,6 +16,7 @@ export interface DailyForecast {
     id: string;
     date: string;
     dayOfWeek: string;
+    dayOfWeekIndex: number;
     weatherType: WeatherType;
     minTemp: number;
     maxTemp: number;

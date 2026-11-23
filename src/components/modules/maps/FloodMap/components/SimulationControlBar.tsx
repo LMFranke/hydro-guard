@@ -1,4 +1,6 @@
+import { useTranslation } from 'react-i18next';
 import { Droplets, Info, RotateCcw } from 'lucide-react';
+import { formatNumber } from '../../../../../i18n';
 import type {
     SimulationQuotaBracket,
     SimulationStationProfile,
@@ -23,6 +25,7 @@ export function SimulationControlBar({
                                          onChangeLevel,
                                          onResetToRealLevel,
                                      }: SimulationControlBarProps) {
+    const { t } = useTranslation('maps');
     const { minScaleMeters, maxScaleMeters, currentLevel } = selectedStation;
     const isAtRealLevel = Math.abs(simulatedLevel - currentLevel) < 0.05;
     const deltaMeters = simulatedLevel - currentLevel;
@@ -45,15 +48,13 @@ export function SimulationControlBar({
         <div
             className="hg-sim-control-bar"
             role="region"
-            aria-label="Controles da Simulação Ilustrativa de Cota"
+            aria-label={t('simulationBar.regionAria')}
         >
             <div className="hg-sim-disclaimer-banner">
                 <Info size={14} />
                 <span>
-          <strong>SIMULAÇÃO TOPOGRÁFICA ILUSTRATIVA:</strong> Calculada via
-          modelo HAND sobre relevo de satélite (AWS Terrarium DEM / SRTM 30m) e
-          malha OpenStreetMap. Não constitui previsão hidrológica oficial
-          validada.
+          <strong>{t('simulationBar.disclaimerPrefix')}</strong>{' '}
+                    {t('simulationBar.disclaimerBody')}
         </span>
             </div>
 
@@ -72,7 +73,7 @@ export function SimulationControlBar({
                             className="hg-sim-station-select"
                             value={selectedStation.stationId}
                             onChange={(e) => onSelectStation(e.target.value)}
-                            aria-label="Selecionar estação de referência para simulação"
+                            aria-label={t('simulationBar.selectStationAria')}
                         >
                             {stations.map((st) => (
                                 <option key={st.stationId} value={st.stationId}>
@@ -82,14 +83,18 @@ export function SimulationControlBar({
                         </select>
 
                         <span className="hg-sim-station-sub">
-              Nível real agora (ANA):{' '}
+              {t('simulationBar.realLevelNow')}{' '}
                             <strong>
-                {currentLevel.toLocaleString('pt-BR', {
+                {formatNumber(currentLevel, {
                     minimumFractionDigits: 2,
+                    maximumFractionDigits: 2,
                 })}
                                 m
               </strong>{' '}
-                            • Alerta Máx: {selectedStation.thresholds.emergency}m
+                            -{' '}
+                            {t('simulationBar.maxAlert', {
+                                value: formatNumber(selectedStation.thresholds.emergency),
+                            })}
             </span>
                     </div>
                 </div>
@@ -97,14 +102,14 @@ export function SimulationControlBar({
                 <div className="hg-sim-status-group">
           <span className="hg-sim-delta-tag">
             {isAtRealLevel
-                ? 'Sincronizado com nível atual'
-                : `${deltaMeters > 0 ? '+' : ''}${deltaMeters.toLocaleString(
-                    'pt-BR',
-                    {
+                ? t('simulationBar.syncedWithCurrent')
+                : t('simulationBar.deltaVsCurrent', {
+                    sign: deltaMeters > 0 ? '+' : '',
+                    delta: formatNumber(deltaMeters, {
                         minimumFractionDigits: 1,
                         maximumFractionDigits: 1,
-                    }
-                )}m vs. atual`}
+                    }),
+                })}
           </span>
 
                     <span
@@ -118,7 +123,7 @@ export function SimulationControlBar({
 
             <div className="hg-sim-controls-row">
                 <label htmlFor="hg-quota-slider" className="hg-sim-level-label">
-                    Nível (metros):
+                    {t('simulationBar.levelLabel')}
                 </label>
 
                 <div className="hg-sim-slider-container">
@@ -139,7 +144,7 @@ export function SimulationControlBar({
                     <div className="hg-sim-slider-ticks">
                         {quarterMarks.map((mark) => (
                             <span key={mark}>
-                {mark.toLocaleString('pt-BR', { maximumFractionDigits: 1 })}m
+                {formatNumber(mark, { maximumFractionDigits: 1 })}m
               </span>
                         ))}
                     </div>
@@ -160,7 +165,7 @@ export function SimulationControlBar({
                                 );
                             }
                         }}
-                        aria-label="Nível simulado em metros"
+                        aria-label={t('simulationBar.simulatedLevelAria')}
                     />
                     <span className="hg-sim-unit">m</span>
                 </div>
@@ -170,10 +175,10 @@ export function SimulationControlBar({
                     className={`hg-sim-current-btn ${isAtRealLevel ? 'is-synced' : ''}`}
                     onClick={onResetToRealLevel}
                     disabled={isAtRealLevel}
-                    title="Voltar o simulador para a leitura real da estação agora"
+                    title={t('simulationBar.resetTitle')}
                 >
                     <RotateCcw size={13} />
-                    <span>Nível Atual</span>
+                    <span>{t('simulationBar.currentLevelButton')}</span>
                 </button>
             </div>
         </div>

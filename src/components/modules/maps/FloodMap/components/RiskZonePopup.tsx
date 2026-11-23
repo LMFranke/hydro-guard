@@ -1,6 +1,7 @@
+import { useTranslation } from 'react-i18next';
 import { Edit2, Trash2 } from 'lucide-react';
 import type { RiskLevel, RiskZone } from '../../../../../types';
-import { RISK_LEVEL_LABELS } from '../../../../../utils';
+import { getRiskLevelLabel, getRiskZoneColor } from '../../../../../utils';
 import { Badge, Button, type BadgeVariant } from '../../../../ui';
 
 interface RiskZonePopupProps {
@@ -22,12 +23,17 @@ export function RiskZonePopup({
                                   onEdit,
                                   onDelete,
                               }: RiskZonePopupProps) {
+    const { t } = useTranslation(['maps', 'common']);
+    const zoneColor = getRiskZoneColor(zone.level, zone.zoneType);
+
     return (
         <div className="hg-map-popup">
-            <strong>{zone.name}</strong>
+            <strong style={{ color: zoneColor }}>{zone.name}</strong>
             <div>
                 <Badge variant={RISK_BADGE_VARIANT[zone.level]}>
-                    Risco {RISK_LEVEL_LABELS[zone.level]}
+                    {t('maps:riskZonePopup.riskBadge', {
+                        level: getRiskLevelLabel(zone.level),
+                    })}
                 </Badge>
             </div>
             <p>{zone.description}</p>
@@ -40,7 +46,7 @@ export function RiskZonePopup({
                         leftIcon={<Edit2 size={12} />}
                         onClick={() => onEdit(zone)}
                     >
-                        Editar
+                        {t('maps:riskZonePopup.edit')}
                     </Button>
                     <Button
                         variant="danger-soft"
@@ -48,7 +54,7 @@ export function RiskZonePopup({
                         leftIcon={<Trash2 size={12} />}
                         onClick={() => onDelete(zone.id)}
                     >
-                        Excluir
+                        {t('maps:riskZonePopup.delete')}
                     </Button>
                 </div>
             )}

@@ -1,0 +1,61 @@
+{
+  "loading": {
+    "title": "Syncing Hydrological Telemetry",
+    "subtitle": "Fetching ANA station readings for {{city}}..."
+  },
+  "alertCallout": {
+    "severityPrefix": "{{severity}} ALERT",
+    "affectedArea": "Affected Area: {{region}}",
+    "validUntil": "Valid until: {{date}}",
+    "viewOnMap": "View on Map",
+    "guidelines": "Guidelines ({{count}})"
+  },
+  "rivers": {
+    "title": "Real-Time River Levels",
+    "activeStations_one": "{{count}} active station",
+    "activeStations_other": "{{count}} active stations",
+    "unavailableBadge": "Data unavailable",
+    "sourceLabel": "External data source:",
+    "sourceValue": "National Water and Basic Sanitation Agency (ANA — HidroWeb Service)",
+    "syncedAt": "- Synced at {{time}}",
+    "prevStations": "View previous stations",
+    "nextStations": "View more stations to the right",
+    "unavailableTitle": "Hydrological Data Temporarily Unavailable",
+    "unavailableBody": "Unable to retrieve recent readings from ANA telemetry stations for {{city}} ({{reason}}). The system does not display simulated values on the telemetry panel to avoid a false sense of normality.",
+    "checkingSource": "Checking source...",
+    "retry": "Try Again"
+  },
+  "riverCard": {
+    "trendRising": "Trend: Rising",
+    "trendFalling": "Trend: Falling",
+    "trendStable": "Trend: Stable",
+    "trendDelta": "{{sign}}{{cm}} cm / last reading",
+    "trendNoSuddenChange": "No sudden change",
+    "stalePill": "Outdated",
+    "staleTitle": "The last transmission from this station occurred more than 3 hours ago.",
+    "currentLevel": "Current Level",
+    "flowRate": "Flow Rate",
+    "notMeasured": "Not measured",
+    "notMeasuredTitle": "Station operates with a water level sensor only (staff gauge)",
+    "capacity": "Capacity",
+    "reading": "Reading:"
+  },
+  "riverChart": {
+    "empty": "No telemetry history available for the last 24 hours.",
+    "title": "Level Over the Last 24 Hours",
+    "provenance": "Source: {{source}} • Unit: meters (m) • Last reading:",
+    "selectAria": "Select station to view 24-hour history",
+    "tooltipLevel": "Level",
+    "tooltipTime": "Time: {{time}}",
+    "refAttention": "Watch {{value}}m",
+    "refWarning": "Warning {{value}}m",
+    "refEmergency": "Emergency {{value}}m"
+  },
+  "rain": {
+    "title": "Accumulated Rainfall",
+    "rainingNow": "Raining Now",
+    "noRainNow": "No Rain Now",
+    "stationMeta": "Rain Gauge: {{station}} • Source: {{source}}",
+    "footer": "Unit: millimeters (mm) • Gauge scale: 0 to {{maxScale}} mm • Last reading received: {{time}}."
+  }
+}
