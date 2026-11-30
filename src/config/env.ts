@@ -1,12 +1,15 @@
-function getEnvVar(key: string, fallback: string): string {
-    const value = import.meta.env[key];
-    return typeof value === 'string' && value.trim().length > 0
-        ? value.trim()
-        : fallback;
+function normalizeEnvValue(value: string | undefined, fallback: string): string {
+    if (typeof value === 'string' && value.trim().length > 0) {
+        return value.trim().replace(/\/+$/, '');
+    }
+    return fallback;
 }
 
 export const ENV = {
-    API_BASE_URL: getEnvVar('VITE_API_URL', 'http://localhost:8080/api/v1'),
+    API_BASE_URL: normalizeEnvValue(
+        import.meta.env.VITE_API_URL,
+        'http://localhost:8080/api/v1'
+    ),
     OPEN_METEO_BASE_URL: 'https://api.open-meteo.com/v1/forecast',
     WINDY_EMBED_BASE_URL: 'https://embed.windy.com/embed.html',
     ARCGIS_TILE_URL:
