@@ -12,11 +12,17 @@ interface RainAccumulationProps {
 export function RainAccumulation({ data }: RainAccumulationProps) {
     const { t } = useTranslation('dashboard');
 
+    const stationCodeMatch = data.stationName.match(/#(\d+)/);
+    const cleanSource =
+        stationCodeMatch && data.source.includes(`#${stationCodeMatch[1]}`)
+            ? data.source.replace(/\s*[•·-]\s*[^•·-]*#\d+\s*$/, '').trim()
+            : data.source;
+
     return (
         <section className="hg-rain-section" aria-labelledby="rain-title">
             <header className="hg-rain-header">
                 <div className="hg-rain-title-group">
-                    <CloudRain size={24} className="hg-rain-icon" strokeWidth={2.5} />
+                    <CloudRain size={22} className="hg-rain-icon" strokeWidth={2.5} />
                     <h2 id="rain-title" className="hg-section-title">
                         {t('rain.title')}
                     </h2>
@@ -30,7 +36,7 @@ export function RainAccumulation({ data }: RainAccumulationProps) {
             <p className="hg-rain-station">
                 {t('rain.stationMeta', {
                     station: data.stationName,
-                    source: data.source,
+                    source: cleanSource,
                 })}
             </p>
 
@@ -53,22 +59,24 @@ export function RainAccumulation({ data }: RainAccumulationProps) {
                                     style={{
                                         height: `${fillPercentage}%`,
                                         borderRadius:
-                                            fillPercentage >= 98 ? '24px' : '0 0 24px 24px',
+                                            fillPercentage >= 98 ? '999px' : '0 0 999px 999px',
                                     }}
                                 />
                             </div>
 
                             <div className="hg-tube-labels">
-                <span className="hg-tube-value">
-                  {formatNumber(measurement.value, {
-                      minimumFractionDigits: 1,
-                      maximumFractionDigits: 1,
-                  })}
-                    <span className="unit">mm</span>
-                </span>
+                                <span className="hg-tube-value">
+                                    <span>
+                                        {formatNumber(measurement.value, {
+                                            minimumFractionDigits: 1,
+                                            maximumFractionDigits: 1,
+                                        })}
+                                    </span>
+                                    <span className="unit">mm</span>
+                                </span>
                                 <span className="hg-tube-period">
-                  {measurement.periodLabel}
-                </span>
+                                    {measurement.periodLabel}
+                                </span>
                             </div>
                         </div>
                     );

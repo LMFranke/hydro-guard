@@ -259,7 +259,7 @@ export function Sidebar() {
             >
                 <div className="hg-sidebar-header">
                     <div className="hg-sidebar-mobile-close-row">
-                        <span className="hg-nav-group-label" style={{ marginBottom: 0 }}>
+                        <span className="hg-nav-group-label is-flush">
                             {t('nav.institutionalNav')}
                         </span>
                         <button
@@ -338,7 +338,7 @@ export function Sidebar() {
                 </nav>
 
                 <div className="hg-sidebar-footer">
-                    <span className="hg-nav-group-label" style={{ marginBottom: 0 }}>
+                    <span className="hg-nav-group-label is-flush">
                         {t('auth.administration')}
                     </span>
 

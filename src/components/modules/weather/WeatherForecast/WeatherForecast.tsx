@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { CloudLightning, CloudRain, CloudSun, Sun } from 'lucide-react';
 import { formatNumber } from '../../../../i18n';
@@ -29,6 +30,22 @@ function renderWeatherIcon(type: WeatherType) {
 
 export function WeatherForecast({ forecastData }: WeatherForecastProps) {
     const { t } = useTranslation('weather');
+    const gridRef = useRef<HTMLDivElement | null>(null);
+    const todayCardRef = useRef<HTMLElement | null>(null);
+
+    useEffect(() => {
+        const grid = gridRef.current;
+        const todayCard = todayCardRef.current;
+        if (!grid || !todayCard) return;
+
+        const targetLeft =
+            todayCard.offsetLeft - (grid.clientWidth - todayCard.clientWidth) / 2;
+
+        grid.scrollTo({
+            left: Math.max(0, targetLeft),
+            behavior: 'auto',
+        });
+    }, [forecastData]);
 
     return (
         <section className="hg-surface-section" aria-labelledby="forecast-title">
@@ -47,7 +64,7 @@ export function WeatherForecast({ forecastData }: WeatherForecastProps) {
                 </div>
             </header>
 
-            <div className="hg-forecast-grid">
+            <div ref={gridRef} className="hg-forecast-grid">
                 {forecastData.map((day) => {
                     const severityKey = day.alertSeverity.toLowerCase() as BadgeVariant;
                     const cardClasses = [
@@ -66,7 +83,11 @@ export function WeatherForecast({ forecastData }: WeatherForecastProps) {
                     const formattedDate = formatShortMonthDay(day.id);
 
                     return (
-                        <article key={day.id} className={cardClasses}>
+                        <article
+                            key={day.id}
+                            ref={day.isToday ? todayCardRef : undefined}
+                            className={cardClasses}
+                        >
                             {day.isToday && (
                                 <span className="hg-today-label">{t('forecast.today')}</span>
                             )}
@@ -83,34 +104,34 @@ export function WeatherForecast({ forecastData }: WeatherForecastProps) {
                             </div>
 
                             <div className="hg-temperature-group">
-                <span
-                    className="hg-temp-max"
-                    title={t('forecast.maxTempTitle')}
-                >
-                  {day.maxTemp}°
-                </span>
+                                <span
+                                    className="hg-temp-max"
+                                    title={t('forecast.maxTempTitle')}
+                                >
+                                    {day.maxTemp}°
+                                </span>
                                 <span className="hg-temp-divider">/</span>
                                 <span
                                     className="hg-temp-min"
                                     title={t('forecast.minTempTitle')}
                                 >
-                  {day.minTemp}°
-                </span>
+                                    {day.minTemp}°
+                                </span>
                             </div>
 
                             <div className="hg-rain-details">
                                 <div className="hg-rain-stat">
-                  <span className="hg-stat-label">
-                    {t('forecast.rainLabel')}
-                  </span>
+                                    <span className="hg-stat-label">
+                                        {t('forecast.rainLabel')}
+                                    </span>
                                     <span className="hg-stat-value">
-                    {formatNumber(day.rainVolume)} mm
-                  </span>
+                                        {formatNumber(day.rainVolume)} mm
+                                    </span>
                                 </div>
                                 <div className="hg-rain-stat">
-                  <span className="hg-stat-label">
-                    {t('forecast.chanceLabel')}
-                  </span>
+                                    <span className="hg-stat-label">
+                                        {t('forecast.chanceLabel')}
+                                    </span>
                                     <span className="hg-stat-value">{day.rainProbability}%</span>
                                 </div>
                             </div>

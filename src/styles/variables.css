@@ -25,35 +25,37 @@
     --color-text-on-dark: #f8fafc;
 
     /* --- Cores Semânticas de Severidade (Defesa Civil) --- */
-    /* Normal / Seguro (Verde) */
     --status-normal-fg: #10b981;
     --status-normal-text: #065f46;
     --status-normal-bg: #d1fae5;
     --status-normal-border: #a7f3d0;
 
-    /* Atenção / Observação (Amarelo) */
     --status-watch-fg: #eab308;
     --status-watch-text: #92400e;
     --status-watch-bg: #fef3c7;
     --status-watch-border: #fde68a;
 
-    /* Alerta (Laranja) */
     --status-warning-fg: #f97316;
     --status-warning-text: #9a3412;
     --status-warning-bg: #ffedd5;
     --status-warning-border: #fed7aa;
 
-    /* Crítico / Emergência (Vermelho) */
     --status-critical-fg: #ef4444;
     --status-critical-text: #b91c1c;
     --status-critical-bg: #fee2e2;
     --status-critical-border: #fecaca;
 
-    /* Abaixo da Normalidade / Info (Azul) */
     --status-below-fg: #3b82f6;
     --status-below-text: #1d4ed8;
     --status-below-bg: #dbeafe;
     --status-below-border: #bfdbfe;
+
+    /* --- Layout e Espaçamentos Responsivos --- */
+    --layout-pad-x: clamp(0.875rem, 3vw, 2.5rem);
+    --layout-pad-y: clamp(1rem, 2.5vw, 2.25rem);
+    --layout-footer-gap: clamp(2rem, 4vw, 4rem);
+    --card-pad: clamp(1rem, 2.5vw, 1.5rem);
+    --section-gap: clamp(1.25rem, 2.5vw, 2rem);
 
     /* --- Raios de Borda --- */
     --radius-sm: 6px;

@@ -1,12 +1,12 @@
 .hg-chart-card {
     background: var(--color-bg-surface);
     border-radius: var(--radius-lg);
-    padding: 24px;
+    padding: var(--card-pad);
     box-shadow: var(--shadow-md);
     border: 1px solid var(--color-border-default);
     display: flex;
     flex-direction: column;
-    gap: 20px;
+    gap: 16px;
 }
 
 .hg-chart-header {
@@ -14,9 +14,14 @@
     justify-content: space-between;
     align-items: center;
     flex-wrap: wrap;
-    gap: 16px;
-    padding-bottom: 16px;
+    gap: 12px 16px;
+    padding-bottom: 14px;
     border-bottom: 1px solid var(--color-border-light);
+}
+
+.hg-chart-header-copy {
+    min-width: 0;
+    flex: 1;
 }
 
 .hg-chart-title-group {
@@ -30,16 +35,24 @@
     height: 22px;
     background-color: var(--brand-primary);
     border-radius: var(--radius-full);
+    flex-shrink: 0;
 }
 
 .hg-chart-title {
-    font-size: 1.2rem;
+    font-size: clamp(1.02rem, 2.4vw, 1.2rem);
     font-weight: 700;
     color: var(--color-text-primary);
     margin: 0;
+    line-height: 1.25;
 }
 
-/* --- Wrapper do Select com Largura Limitada e Tooltip --- */
+.hg-chart-provenance {
+    margin: 6px 0 0 14px;
+    font-size: 0.78rem;
+    color: var(--color-text-muted);
+    line-height: 1.4;
+}
+
 .hg-chart-select-wrapper {
     position: relative;
     width: 100%;
@@ -48,13 +61,12 @@
 
 .hg-chart-select {
     width: 100%;
-    max-width: 320px;
-    padding: 9px 34px 9px 14px;
+    padding: 9px 32px 9px 12px;
     border-radius: var(--radius-md);
     border: 1px solid var(--color-border-strong);
     background-color: var(--color-bg-subtle);
     color: var(--color-text-primary);
-    font-size: 0.88rem;
+    font-size: 0.9rem;
     font-weight: 600;
     font-family: inherit;
     cursor: pointer;
@@ -71,56 +83,106 @@
     box-shadow: 0 0 0 3px var(--brand-primary-ring);
 }
 
-/* Tooltip flutuante ao passar o mouse sobre o combo box */
 .hg-chart-select-tooltip {
-    position: absolute;
-    bottom: calc(100% + 8px);
-    right: 0;
-    z-index: 30;
-    background-color: #0f172a;
-    color: #f8fafc;
-    padding: 7px 11px;
-    border-radius: var(--radius-sm);
-    font-size: 0.76rem;
-    font-weight: 600;
-    line-height: 1.35;
-    width: max-content;
-    max-width: 360px;
-    white-space: normal;
-    word-break: break-word;
-    box-shadow: var(--shadow-lg);
-    border: 1px solid #334155;
-    pointer-events: none;
-    opacity: 0;
-    transform: translateY(4px);
-    transition: opacity 0.18s ease, transform 0.18s ease;
+    display: none;
 }
 
-.hg-chart-select-tooltip::after {
-    content: '';
-    position: absolute;
-    top: 100%;
-    right: 24px;
-    border-width: 5px;
-    border-style: solid;
-    border-color: #0f172a transparent transparent transparent;
+@media (hover: hover) and (pointer: fine) {
+    .hg-chart-select-tooltip {
+        display: block;
+        position: absolute;
+        bottom: calc(100% + 8px);
+        right: 0;
+        z-index: 30;
+        background-color: #0f172a;
+        color: #f8fafc;
+        padding: 7px 11px;
+        border-radius: var(--radius-sm);
+        font-size: 0.76rem;
+        font-weight: 600;
+        line-height: 1.35;
+        width: max-content;
+        max-width: min(360px, 85vw);
+        white-space: normal;
+        word-break: break-word;
+        box-shadow: var(--shadow-lg);
+        border: 1px solid #334155;
+        pointer-events: none;
+        opacity: 0;
+        transform: translateY(4px);
+        transition: opacity 0.18s ease, transform 0.18s ease;
+    }
+
+    .hg-chart-select-tooltip::after {
+        content: '';
+        position: absolute;
+        top: 100%;
+        right: 24px;
+        border-width: 5px;
+        border-style: solid;
+        border-color: #0f172a transparent transparent transparent;
+    }
+
+    .hg-chart-select-wrapper:hover .hg-chart-select-tooltip {
+        opacity: 1;
+        transform: translateY(0);
+    }
 }
 
-.hg-chart-select-wrapper:hover .hg-chart-select-tooltip {
-    opacity: 1;
-    transform: translateY(0);
+.hg-chart-threshold-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.hg-chart-threshold-pill {
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: var(--radius-full);
+    border: 1px solid transparent;
+    white-space: nowrap;
+}
+
+.hg-chart-threshold-pill.is-attention {
+    background-color: var(--status-watch-bg);
+    color: var(--status-watch-text);
+    border-color: var(--status-watch-border);
+}
+
+.hg-chart-threshold-pill.is-warning {
+    background-color: var(--status-warning-bg);
+    color: var(--status-warning-text);
+    border-color: var(--status-warning-border);
+}
+
+.hg-chart-threshold-pill.is-emergency {
+    background-color: var(--status-critical-bg);
+    color: var(--status-critical-text);
+    border-color: var(--status-critical-border);
 }
 
 .hg-chart-body {
     width: 100%;
-    height: 320px;
+    height: clamp(240px, 38dvh, 320px);
 }
 
 .hg-chart-empty {
-    height: 260px;
+    height: 220px;
     display: flex;
     align-items: center;
     justify-content: center;
+    text-align: center;
     color: var(--color-text-muted);
-    font-size: 0.95rem;
+    font-size: 0.92rem;
+}
+
+@media (max-width: 640px) {
+    .hg-chart-select-wrapper {
+        max-width: 100%;
+    }
+
+    .hg-chart-provenance {
+        margin-left: 0;
+    }
 }

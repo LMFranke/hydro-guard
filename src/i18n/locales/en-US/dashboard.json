@@ -17,9 +17,7 @@
     "unavailableBadge": "Data unavailable",
     "sourceLabel": "External data source:",
     "sourceValue": "National Water and Basic Sanitation Agency (ANA — HidroWeb Service)",
-    "syncedAt": "- Synced at {{time}}",
-    "prevStations": "View previous stations",
-    "nextStations": "View more stations to the right",
+    "syncedAt": "Synced at {{time}}",
     "unavailableTitle": "Hydrological Data Temporarily Unavailable",
     "unavailableBody": "Unable to retrieve recent readings from ANA telemetry stations for {{city}} ({{reason}}). The system does not display simulated values on the telemetry panel to avoid a false sense of normality.",
     "checkingSource": "Checking source...",
@@ -31,6 +29,9 @@
     "trendStable": "Trend: Stable",
     "trendDelta": "{{sign}}{{cm}} cm / last reading",
     "trendNoSuddenChange": "No sudden change",
+    "compactTrendRising": "+{{cm}} cm",
+    "compactTrendFalling": "-{{cm}} cm",
+    "compactTrendStable": "Stable",
     "stalePill": "Outdated",
     "staleTitle": "The last transmission from this station occurred more than 3 hours ago.",
     "currentLevel": "Current Level",
@@ -38,7 +39,21 @@
     "notMeasured": "Not measured",
     "notMeasuredTitle": "Station operates with a water level sensor only (staff gauge)",
     "capacity": "Capacity",
-    "reading": "Reading:"
+    "reading": "Reading:",
+    "viewDetails": "Details",
+    "openDetailsAria": "View full details for station {{station}}"
+  },
+  "stationModal": {
+    "referenceQuotasTitle": "Station Reference Quotas",
+    "quotaAttention": "Watch",
+    "quotaWarning": "Warning",
+    "quotaEmergency": "Emergency",
+    "sourceLabel": "Data Source",
+    "stationCodeLabel": "ANA Code",
+    "lastReadingLabel": "Last Reading",
+    "staleWarning": "This station has not transmitted for more than 3 hours. Displayed values reflect the last received reading.",
+    "viewChartButton": "View 24h chart for this station",
+    "closeButton": "Close"
   },
   "riverChart": {
     "empty": "No telemetry history available for the last 24 hours.",

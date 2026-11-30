@@ -3,14 +3,19 @@
     align-items: center;
     justify-content: center;
     gap: 6px;
-    padding: 4px 12px;
+    padding: 4px 10px;
     border-radius: var(--radius-full);
-    font-size: 0.75rem;
+    font-size: 0.72rem;
     font-weight: 700;
     text-transform: uppercase;
-    letter-spacing: 0.5px;
+    letter-spacing: 0.45px;
     border: 1px solid transparent;
     line-height: 1.2;
+    white-space: nowrap;
+    flex-shrink: 0;
+    width: fit-content;
+    max-width: 100%;
+    text-align: center;
 }
 
 .hg-badge-block {

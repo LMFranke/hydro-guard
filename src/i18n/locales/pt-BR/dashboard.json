@@ -17,9 +17,7 @@
     "unavailableBadge": "Dado indisponível",
     "sourceLabel": "Fonte externa consumida:",
     "sourceValue": "Agência Nacional de Águas e Saneamento Básico (ANA — Webservice HidroWeb)",
-    "syncedAt": "- Sincronizado às {{time}}",
-    "prevStations": "Ver estações anteriores",
-    "nextStations": "Ver mais estações à direita",
+    "syncedAt": "Sincronizado às {{time}}",
     "unavailableTitle": "Dados Hidrológicos Temporariamente Indisponíveis",
     "unavailableBody": "Não foi possível obter leituras recentes das estações telemétricas da ANA para {{city}} ({{reason}}). O sistema não exibe valores simulados no painel de telemetria para evitar falsa percepção de normalidade.",
     "checkingSource": "Verificando fonte...",
@@ -31,6 +29,9 @@
     "trendStable": "Tendência: Estável",
     "trendDelta": "{{sign}}{{cm}} cm / última leitura",
     "trendNoSuddenChange": "Sem variação brusca",
+    "compactTrendRising": "+{{cm}} cm",
+    "compactTrendFalling": "-{{cm}} cm",
+    "compactTrendStable": "Estável",
     "stalePill": "Desatualizado",
     "staleTitle": "A última transmissão desta estação ocorreu há mais de 3 horas.",
     "currentLevel": "Nível Atual",
@@ -38,7 +39,21 @@
     "notMeasured": "Não medido",
     "notMeasuredTitle": "Estação opera apenas com sensor de nível (régua linimétrica)",
     "capacity": "Capacidade",
-    "reading": "Leitura:"
+    "reading": "Leitura:",
+    "viewDetails": "Detalhes",
+    "openDetailsAria": "Ver detalhes completos da estação {{station}}"
+  },
+  "stationModal": {
+    "referenceQuotasTitle": "Cotas de Referência da Estação",
+    "quotaAttention": "Atenção",
+    "quotaWarning": "Alerta",
+    "quotaEmergency": "Emergência",
+    "sourceLabel": "Fonte de Dados",
+    "stationCodeLabel": "Código ANA",
+    "lastReadingLabel": "Última Leitura",
+    "staleWarning": "Esta estação não transmite há mais de 3 horas. Os valores exibidos correspondem à última leitura recebida.",
+    "viewChartButton": "Ver gráfico 24h desta estação",
+    "closeButton": "Fechar"
   },
   "riverChart": {
     "empty": "Sem histórico telemétrico disponível nas últimas 24 horas.",

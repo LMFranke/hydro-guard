@@ -1,12 +1,15 @@
 import { useEffect } from 'react';
 import { useMap, useMapEvents } from 'react-leaflet';
+import type { MapViewMode } from '../../../../../types';
 
 export function MapViewportSync({
                                     center,
                                     isMaximized,
+                                    activeMode,
                                 }: {
     center: [number, number];
     isMaximized: boolean;
+    activeMode: MapViewMode;
 }) {
     const map = useMap();
     const [lat, lng] = center;
@@ -23,9 +26,28 @@ export function MapViewportSync({
         map.invalidateSize();
         const timer = window.setTimeout(() => {
             map.invalidateSize();
-        }, 150);
+        }, 180);
         return () => window.clearTimeout(timer);
-    }, [map, isMaximized]);
+    }, [map, isMaximized, activeMode]);
+
+    useEffect(() => {
+        const container = map.getContainer();
+        if (typeof ResizeObserver === 'undefined') return;
+
+        let timerId: number | null = null;
+        const observer = new ResizeObserver(() => {
+            if (timerId !== null) window.clearTimeout(timerId);
+            timerId = window.setTimeout(() => {
+                map.invalidateSize();
+            }, 120);
+        });
+
+        observer.observe(container);
+        return () => {
+            if (timerId !== null) window.clearTimeout(timerId);
+            observer.disconnect();
+        };
+    }, [map]);
 
     return null;
 }

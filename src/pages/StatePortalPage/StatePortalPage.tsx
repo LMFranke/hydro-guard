@@ -7,8 +7,9 @@ import {
     MapContainer,
     TileLayer,
     Tooltip as LeafletTooltip,
+    useMap,
 } from 'react-leaflet';
-import type { Layer, PathOptions } from 'leaflet';
+import type { LatLngBoundsExpression, Layer, PathOptions } from 'leaflet';
 import {
     ArrowRight,
     Loader2,
@@ -32,7 +33,39 @@ import { CACHE_TTL, readCache, writeCache } from '../../utils';
 import './StatePortalPage.css';
 
 const SC_CENTER: [number, number] = [-27.25, -50.35];
+const SC_BOUNDS: LatLngBoundsExpression = [
+    [-29.38, -53.85],
+    [-25.95, -48.3],
+];
 const CITIES_CACHE_KEY = 'portal_cities_list';
+
+function ScMapBoundsController() {
+    const map = useMap();
+
+    useEffect(() => {
+        let timerId: number | null = null;
+
+        const fitState = () => {
+            map.invalidateSize();
+            map.fitBounds(SC_BOUNDS, { padding: [16, 16] });
+        };
+
+        const handleResize = () => {
+            if (timerId !== null) window.clearTimeout(timerId);
+            timerId = window.setTimeout(fitState, 160);
+        };
+
+        fitState();
+        window.addEventListener('resize', handleResize);
+
+        return () => {
+            if (timerId !== null) window.clearTimeout(timerId);
+            window.removeEventListener('resize', handleResize);
+        };
+    }, [map]);
+
+    return null;
+}
 
 export function StatePortalPage() {
     const { t, i18n } = useTranslation('portal');
@@ -192,27 +225,19 @@ export function StatePortalPage() {
             <header className="hg-portal-header">
                 <div className="hg-portal-brand">
                     <div className="hg-portal-brand-shield">
-                        <ShieldAlert size={26} />
+                        <ShieldAlert size={24} />
                     </div>
-                    <div>
+                    <div className="hg-portal-brand-text">
                         <h1>{t('header.title')}</h1>
                         <p>{t('header.subtitle')}</p>
                     </div>
                 </div>
 
-                <div
-                    className="hg-portal-stats"
-                    style={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: '0.75rem',
-                        flexWrap: 'wrap',
-                    }}
-                >
-          <span className="hg-portal-stat-pill">
-            <span className="hg-portal-stat-dot" />
-              {t('header.integratedCount', { count: cities.length })}
-          </span>
+                <div className="hg-portal-stats">
+                    <span className="hg-portal-stat-pill">
+                        <span className="hg-portal-stat-dot" />
+                        <span>{t('header.integratedCount', { count: cities.length })}</span>
+                    </span>
                     <LanguageSwitcher />
                 </div>
             </header>
@@ -227,54 +252,59 @@ export function StatePortalPage() {
                         <p>{t('map.subtitle')}</p>
                     </div>
 
-                    <MapContainer
-                        center={SC_CENTER}
-                        zoom={8}
-                        scrollWheelZoom={true}
-                        className="hg-portal-leaflet"
-                    >
-                        <TileLayer
-                            attribution='&copy; <a href="https://www.esri.com/">Esri</a>, HERE, Garmin, FAO, NOAA, USGS'
-                            url={ENV.ARCGIS_DARK_CANVAS_TILE_URL}
-                        />
+                    <div className="hg-portal-map-viewport">
+                        <MapContainer
+                            center={SC_CENTER}
+                            zoom={8}
+                            zoomSnap={0.25}
+                            scrollWheelZoom={true}
+                            className="hg-portal-leaflet"
+                        >
+                            <ScMapBoundsController />
 
-                        {scMesh && (
-                            <GeoJSON
-                                key={`sc-mesh-${cities.length}-${i18n.language}`}
-                                data={scMesh as never}
-                                style={(feature) =>
-                                    getFeatureStyle(feature as IbgeGeoJsonFeature | undefined)
-                                }
-                                onEachFeature={(feature, layer) =>
-                                    handleEachFeature(feature as IbgeGeoJsonFeature, layer)
-                                }
+                            <TileLayer
+                                attribution='&copy; <a href="https://www.esri.com/">Esri</a>, HERE, Garmin, FAO, NOAA, USGS'
+                                url={ENV.ARCGIS_DARK_CANVAS_TILE_URL}
                             />
-                        )}
 
-                        {cities.map((city) => (
-                            <CircleMarker
-                                key={city.id}
-                                center={[city.mapLat, city.mapLng]}
-                                radius={7}
-                                pathOptions={{
-                                    color: '#ffffff',
-                                    weight: 2,
-                                    fillColor: city.themeColor || '#3b82f6',
-                                    fillOpacity: 1,
-                                }}
-                                eventHandlers={{
-                                    click: () => navigate(`/${city.slug}`),
-                                }}
-                            >
-                                <LeafletTooltip direction="top" className="hg-sc-tooltip">
-                                    {t('map.markerTooltip', {
-                                        name: city.name,
-                                        state: city.state,
-                                    })}
-                                </LeafletTooltip>
-                            </CircleMarker>
-                        ))}
-                    </MapContainer>
+                            {scMesh && (
+                                <GeoJSON
+                                    key={`sc-mesh-${cities.length}-${i18n.language}`}
+                                    data={scMesh as never}
+                                    style={(feature) =>
+                                        getFeatureStyle(feature as IbgeGeoJsonFeature | undefined)
+                                    }
+                                    onEachFeature={(feature, layer) =>
+                                        handleEachFeature(feature as IbgeGeoJsonFeature, layer)
+                                    }
+                                />
+                            )}
+
+                            {cities.map((city) => (
+                                <CircleMarker
+                                    key={city.id}
+                                    center={[city.mapLat, city.mapLng]}
+                                    radius={7}
+                                    pathOptions={{
+                                        color: '#ffffff',
+                                        weight: 2,
+                                        fillColor: city.themeColor || '#3b82f6',
+                                        fillOpacity: 1,
+                                    }}
+                                    eventHandlers={{
+                                        click: () => navigate(`/${city.slug}`),
+                                    }}
+                                >
+                                    <LeafletTooltip direction="top" className="hg-sc-tooltip">
+                                        {t('map.markerTooltip', {
+                                            name: city.name,
+                                            state: city.state,
+                                        })}
+                                    </LeafletTooltip>
+                                </CircleMarker>
+                            ))}
+                        </MapContainer>
+                    </div>
 
                     <div className="hg-portal-map-legend">
                         <div className="hg-portal-legend-row">
@@ -306,17 +336,9 @@ export function StatePortalPage() {
                     </div>
 
                     {isLoading ? (
-                        <div
-                            style={{
-                                padding: '2rem',
-                                textAlign: 'center',
-                                color: '#94a3b8',
-                            }}
-                        >
+                        <div className="hg-portal-loading">
                             <Loader2 size={28} className="hg-spinner-icon" />
-                            <p style={{ marginTop: '0.5rem', fontSize: '0.85rem' }}>
-                                {t('sidebar.loading')}
-                            </p>
+                            <p>{t('sidebar.loading')}</p>
                         </div>
                     ) : (
                         <div className="hg-portal-cities-list">
@@ -331,18 +353,18 @@ export function StatePortalPage() {
                                     onClick={() => navigate(`/${city.slug}`)}
                                 >
                                     <div className="hg-portal-city-info">
-                    <span className="hg-portal-city-name">
-                      {city.name} - {city.state}
-                    </span>
+                                        <span className="hg-portal-city-name">
+                                            {city.name} - {city.state}
+                                        </span>
                                         <span className="hg-portal-city-meta">
-                      <MapPin size={13} />
+                                            <MapPin size={13} />
                                             {t('sidebar.routeLabel', { slug: city.slug })}
-                    </span>
+                                        </span>
                                     </div>
 
                                     <span className="hg-portal-city-action">
-                    {t('sidebar.accessAction')} <ArrowRight size={15} />
-                  </span>
+                                        {t('sidebar.accessAction')} <ArrowRight size={15} />
+                                    </span>
                                 </button>
                             ))}
                         </div>

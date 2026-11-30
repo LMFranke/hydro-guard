@@ -164,7 +164,7 @@
     visibility: visible;
 }
 
-@media (min-width: 768px) {
+@media (min-width: 1024px) {
     .hg-mobile-topbar,
     .hg-sidebar-backdrop,
     .hg-sidebar-mobile-close-row {
@@ -173,7 +173,7 @@
 
     .hg-sidebar {
         width: 280px;
-        height: 100vh;
+        height: 100dvh;
         position: sticky;
         top: 0;
         flex-shrink: 0;
@@ -690,4 +690,8 @@
 .hg-fault-sim-btn:disabled {
     opacity: 0.6;
     cursor: not-allowed;
+}
+
+.hg-nav-group-label.is-flush {
+    margin-bottom: 0;
 }

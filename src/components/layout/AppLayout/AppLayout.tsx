@@ -10,7 +10,9 @@ export function AppLayout() {
             <Sidebar />
             <main className="hg-main-content">
                 <PageHeader />
-                <Outlet />
+                <div className="hg-page-body">
+                    <Outlet />
+                </div>
                 <Footer />
             </main>
         </div>

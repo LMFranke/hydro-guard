@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo, useDeferredValue } from 'react';
+import { useState, useEffect, useMemo, useDeferredValue, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { MapContainer, TileLayer } from 'react-leaflet';
 import { MapPin, Maximize2, Minimize2, Plus } from 'lucide-react';
@@ -57,6 +57,7 @@ export function FloodMap() {
         removeRiskZone,
     } = useMonitoring();
 
+    const mapWrapperRef = useRef<HTMLDivElement | null>(null);
     const [cityLat, cityLng] = coordinates;
 
     const simulationStations = useMemo(() => {
@@ -264,6 +265,15 @@ export function FloodMap() {
         return { floodCount: flood, landslideCount: landslide };
     }, [riskZones]);
 
+    const scrollMapIntoViewIfCompact = () => {
+        if (typeof window !== 'undefined' && window.innerWidth < 1024) {
+            mapWrapperRef.current?.scrollIntoView({
+                behavior: 'smooth',
+                block: 'nearest',
+            });
+        }
+    };
+
     const handleSelectMode = (mode: MapViewMode) => {
         if (mode === 'SIMULATION' && activeMode !== 'SIMULATION') {
             setSimulatedLevel(selectedStation.currentLevel);
@@ -289,6 +299,12 @@ export function FloodMap() {
     const handleFocusStreet = (streetId: string, coords: [number, number]) => {
         setSelectedStreetId(streetId);
         setFocusedStreetCoords([coords[0], coords[1]]);
+        scrollMapIntoViewIfCompact();
+    };
+
+    const handleJumpToStreetQuota = (quotaMeters: number) => {
+        setSimulatedLevel(quotaMeters);
+        scrollMapIntoViewIfCompact();
     };
 
     const handleClearStreetSelection = () => {
@@ -378,147 +394,164 @@ export function FloodMap() {
                 )}
             </header>
 
-            <div
-                className={`hg-map-wrapper ${isPickingLocation ? 'picking-mode' : ''}`}
-            >
-                {activeMode === 'SIMULATION' && (
-                    <>
-                        <SimulationControlBar
-                            stations={effectiveSimulationStations}
-                            selectedStation={selectedStation}
-                            simulatedLevel={simulatedLevel}
-                            activeBracket={activeQuotaBracket}
-                            onSelectStation={handleSelectSimulationStation}
-                            onChangeLevel={setSimulatedLevel}
-                            onResetToRealLevel={() =>
-                                setSimulatedLevel(selectedStation.currentLevel)
-                            }
-                        />
-
-                        <div className="hg-sim-right-dock">
-                            <StreetQuotaSearch
-                                cityName={tenant?.name ?? cityDisplayName}
-                                streets={currentCityStreets}
-                                selectedStation={selectedStation}
-                                simulatedLevel={deferredSimulatedLevel}
-                                inspectedDiagnostic={inspectedDiagnostic}
-                                onSelectStreet={handleFocusStreet}
-                                onClearSelection={handleClearStreetSelection}
-                                onJumpToQuota={setSimulatedLevel}
-                            />
-
-                            <ImpactedStreetsPanel
-                                impactedStreets={impactedStreets}
-                                totalCatalogCount={currentCityStreets.length}
-                                simulatedLevel={deferredSimulatedLevel}
-                                selectedStreetId={selectedStreetId}
-                                isLoading={isLoadingSimulationData}
-                                onSelectStreet={handleFocusStreet}
-                            />
-                        </div>
-                    </>
-                )}
-
-                <MapContainer
-                    center={activeMapCenter}
-                    zoom={14}
-                    scrollWheelZoom={true}
-                    preferCanvas={true}
-                    className="hg-leaflet-container"
+            <div className="hg-map-container-query">
+                <div
+                    className={`hg-map-workspace ${
+                        activeMode === 'SIMULATION' ? 'is-simulation' : ''
+                    }`}
                 >
-                    <MapViewportSync center={activeMapCenter} isMaximized={isMaximized} />
-                    <MapStreetFocusController targetCoords={focusedStreetCoords} />
-                    <MapClickHandler
-                        enabled={
-                            isCoordinator && isPickingLocation && activeMode !== 'SIMULATION'
-                        }
-                        onMapClick={handleMapClick}
+                    <MapLayerControls
+                        activeMode={activeMode}
+                        onSelectMode={handleSelectMode}
+                        showStations={showStations}
+                        onToggleStations={() => setShowStations((prev) => !prev)}
+                        floodCount={floodCount}
+                        landslideCount={landslideCount}
+                        stationsCount={stationMarkers.length}
                     />
 
-                    <TileLayer
-                        attribution='&copy; <a href="https://www.esri.com/">Esri</a>'
-                        url={ENV.ARCGIS_TILE_URL}
-                    />
+                    <div
+                        ref={mapWrapperRef}
+                        className={`hg-map-wrapper ${
+                            isPickingLocation ? 'picking-mode' : ''
+                        }`}
+                    >
+                        <MapContainer
+                            center={activeMapCenter}
+                            zoom={14}
+                            scrollWheelZoom={true}
+                            preferCanvas={true}
+                            className="hg-leaflet-container"
+                        >
+                            <MapViewportSync
+                                center={activeMapCenter}
+                                isMaximized={isMaximized}
+                                activeMode={activeMode}
+                            />
+                            <MapStreetFocusController targetCoords={focusedStreetCoords} />
+                            <MapClickHandler
+                                enabled={
+                                    isCoordinator &&
+                                    isPickingLocation &&
+                                    activeMode !== 'SIMULATION'
+                                }
+                                onMapClick={handleMapClick}
+                            />
 
-                    {activeMode === 'FLOOD' && (
-                        <FloodZonesLayer
-                            zones={riskZones}
-                            isCoordinator={isCoordinator}
-                            onEdit={openEditModal}
-                            onDelete={handleDeleteZone}
-                        />
-                    )}
+                            <TileLayer
+                                attribution='&copy; <a href="https://www.esri.com/">Esri</a>'
+                                url={ENV.ARCGIS_TILE_URL}
+                            />
 
-                    {activeMode === 'LANDSLIDE' && (
-                        <LandslideZonesLayer
-                            zones={riskZones}
-                            isCoordinator={isCoordinator}
-                            onEdit={openEditModal}
-                            onDelete={handleDeleteZone}
+                            {activeMode === 'FLOOD' && (
+                                <FloodZonesLayer
+                                    zones={riskZones}
+                                    isCoordinator={isCoordinator}
+                                    onEdit={openEditModal}
+                                    onDelete={handleDeleteZone}
+                                />
+                            )}
+
+                            {activeMode === 'LANDSLIDE' && (
+                                <LandslideZonesLayer
+                                    zones={riskZones}
+                                    isCoordinator={isCoordinator}
+                                    onEdit={openEditModal}
+                                    onDelete={handleDeleteZone}
+                                />
+                            )}
+
+                            {activeMode === 'SIMULATION' && (
+                                <>
+                                    <TileLayer
+                                        url="https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}"
+                                        opacity={0.75}
+                                    />
+
+                                    <FloodSimulationLayer
+                                        hydroMesh={currentHydroMesh}
+                                        isLoadingData={isLoadingSimulationData}
+                                        selectedStation={selectedStation}
+                                        stationCoordinates={activeMapCenter}
+                                        simulatedLevel={simulatedLevel}
+                                        impactedStreets={impactedStreets}
+                                        inspectedDiagnostic={inspectedDiagnostic}
+                                        onSelectStreet={handleFocusStreet}
+                                    />
+                                </>
+                            )}
+
+                            {showStations && (
+                                <TelemetryStationsLayer stations={stationMarkers} />
+                            )}
+
+                            <ActiveAlertsMapLayer alerts={alerts} cityCenter={coordinates} />
+                        </MapContainer>
+
+                        <button
+                            type="button"
+                            className="hg-map-fullscreen-fab"
+                            onClick={() => setIsMaximized((prev) => !prev)}
+                            title={
+                                isMaximized
+                                    ? t('maps:header.minimizeMapTitle')
+                                    : t('maps:header.maximizeMapTitle')
+                            }
+                            aria-label={
+                                isMaximized
+                                    ? t('maps:header.minimizeMapAria')
+                                    : t('maps:header.maximizeMapAria')
+                            }
+                        >
+                            {isMaximized ? <Minimize2 size={18} /> : <Maximize2 size={18} />}
+                        </button>
+
+                        <MapLegend
+                            activeMode={activeMode}
+                            showStations={showStations}
+                            quotaBrackets={selectedStation.brackets}
+                            activeQuotaStatus={activeQuotaBracket.status}
                         />
-                    )}
+                    </div>
 
                     {activeMode === 'SIMULATION' && (
                         <>
-                            <TileLayer
-                                url="https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}"
-                                opacity={0.75}
+                            <SimulationControlBar
+                                stations={effectiveSimulationStations}
+                                selectedStation={selectedStation}
+                                simulatedLevel={simulatedLevel}
+                                activeBracket={activeQuotaBracket}
+                                onSelectStation={handleSelectSimulationStation}
+                                onChangeLevel={setSimulatedLevel}
+                                onResetToRealLevel={() =>
+                                    setSimulatedLevel(selectedStation.currentLevel)
+                                }
                             />
 
-                            <FloodSimulationLayer
-                                hydroMesh={currentHydroMesh}
-                                isLoadingData={isLoadingSimulationData}
-                                selectedStation={selectedStation}
-                                stationCoordinates={activeMapCenter}
-                                simulatedLevel={simulatedLevel}
-                                impactedStreets={impactedStreets}
-                                inspectedDiagnostic={inspectedDiagnostic}
-                                onSelectStreet={handleFocusStreet}
-                            />
+                            <div className="hg-sim-right-dock">
+                                <StreetQuotaSearch
+                                    cityName={tenant?.name ?? cityDisplayName}
+                                    streets={currentCityStreets}
+                                    selectedStation={selectedStation}
+                                    simulatedLevel={deferredSimulatedLevel}
+                                    inspectedDiagnostic={inspectedDiagnostic}
+                                    onSelectStreet={handleFocusStreet}
+                                    onClearSelection={handleClearStreetSelection}
+                                    onJumpToQuota={handleJumpToStreetQuota}
+                                />
+
+                                <ImpactedStreetsPanel
+                                    impactedStreets={impactedStreets}
+                                    totalCatalogCount={currentCityStreets.length}
+                                    simulatedLevel={deferredSimulatedLevel}
+                                    selectedStreetId={selectedStreetId}
+                                    isLoading={isLoadingSimulationData}
+                                    onSelectStreet={handleFocusStreet}
+                                />
+                            </div>
                         </>
                     )}
-
-                    {showStations && (
-                        <TelemetryStationsLayer stations={stationMarkers} />
-                    )}
-
-                    <ActiveAlertsMapLayer alerts={alerts} cityCenter={coordinates} />
-                </MapContainer>
-
-                <button
-                    type="button"
-                    className="hg-map-fullscreen-fab"
-                    onClick={() => setIsMaximized((prev) => !prev)}
-                    title={
-                        isMaximized
-                            ? t('maps:header.minimizeMapTitle')
-                            : t('maps:header.maximizeMapTitle')
-                    }
-                    aria-label={
-                        isMaximized
-                            ? t('maps:header.minimizeMapAria')
-                            : t('maps:header.maximizeMapAria')
-                    }
-                >
-                    {isMaximized ? <Minimize2 size={18} /> : <Maximize2 size={18} />}
-                </button>
-
-                <MapLegend
-                    activeMode={activeMode}
-                    showStations={showStations}
-                    quotaBrackets={selectedStation.brackets}
-                    activeQuotaStatus={activeQuotaBracket.status}
-                />
-
-                <MapLayerControls
-                    activeMode={activeMode}
-                    onSelectMode={handleSelectMode}
-                    showStations={showStations}
-                    onToggleStations={() => setShowStations((prev) => !prev)}
-                    floodCount={floodCount}
-                    landslideCount={landslideCount}
-                    stationsCount={stationMarkers.length}
-                />
+                </div>
             </div>
 
             <RiskZoneModal

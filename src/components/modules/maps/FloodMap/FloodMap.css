@@ -1,3 +1,4 @@
+/* --- Seção do Mapa e Modo Tela Cheia --- */
 .hg-map-section.is-maximized {
     position: fixed;
     inset: 0;
@@ -5,16 +6,20 @@
     margin: 0;
     border-radius: 0;
     border: none;
-    width: 100vw;
-    height: 100vh;
+    width: 100%;
+    height: 100dvh;
     display: flex;
     flex-direction: column;
-    padding: 16px 24px;
+    padding: 14px clamp(0.875rem, 2.5vw, 1.5rem)
+    calc(14px + env(safe-area-inset-bottom, 0px));
     background-color: var(--color-bg-surface);
+    overflow: hidden;
 }
 
 .hg-map-section.is-maximized .hg-section-header {
-    margin-bottom: 12px;
+    margin-bottom: 10px;
+    align-items: center;
+    flex-shrink: 0;
 }
 
 .hg-map-actions {
@@ -24,19 +29,53 @@
     align-items: center;
 }
 
-.hg-map-wrapper {
+@media (max-width: 640px) {
+    .hg-map-actions {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        width: 100%;
+    }
+
+    .hg-map-actions .hg-btn {
+        width: 100%;
+    }
+}
+
+/* --- Container Query Wrapper (mede largura real do mapa) --- */
+.hg-map-container-query {
+    container-type: inline-size;
+    container-name: map-workspace;
+    width: 100%;
+}
+
+.hg-map-section.is-maximized .hg-map-container-query {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+/* --- Desktop HUD (>= 840px de espaço útil) --- */
+.hg-map-workspace {
     position: relative;
     width: 100%;
     height: 750px;
+}
+
+.hg-map-section.is-maximized .hg-map-workspace {
+    flex: 1;
+    min-height: 0;
+    height: 100%;
+}
+
+.hg-map-wrapper {
+    position: relative;
+    width: 100%;
+    height: 100%;
     border-radius: var(--radius-lg);
     overflow: hidden;
     border: 1px solid var(--color-border-strong);
     box-shadow: inset 0 2px 4px rgba(15, 23, 42, 0.1);
-}
-
-.hg-map-section.is-maximized .hg-map-wrapper {
-    flex: 1;
-    height: 100%;
 }
 
 .hg-map-wrapper.picking-mode {
@@ -49,19 +88,19 @@
     z-index: var(--z-map);
 }
 
-/* Botão flutuante de tela cheia sobre o mapa */
+/* --- Botão Flutuante de Tela Cheia --- */
 .hg-map-fullscreen-fab {
     position: absolute;
     top: 14px;
     right: 14px;
-    z-index: 800;
+    z-index: 810;
     background-color: var(--color-bg-surface);
     color: var(--color-text-primary);
     border: 1px solid var(--color-border-strong);
     border-radius: var(--radius-md);
     width: 40px;
     height: 40px;
-    display: flex;
+    display: inline-flex;
     align-items: center;
     justify-content: center;
     cursor: pointer;
@@ -75,17 +114,27 @@
     border-color: var(--color-bg-dark);
 }
 
+/* --- Legenda Recolhível (sempre na base esquerda, longe do zoom + / -) --- */
 .hg-map-overlay-legend {
     position: absolute;
     bottom: 20px;
     left: 20px;
-    z-index: 800;
+    z-index: 810;
     background-color: var(--color-bg-surface);
     border-radius: var(--radius-md);
     box-shadow: var(--shadow-lg);
-    width: 165px;
+    width: 175px;
+    max-width: calc(100% - 24px);
     overflow: hidden;
     border: 1px solid var(--color-border-default);
+}
+
+.hg-map-overlay-legend.is-simulation-legend {
+    width: 235px;
+}
+
+.hg-map-overlay-legend.is-collapsed {
+    width: auto;
 }
 
 .hg-legend-header {
@@ -94,45 +143,116 @@
     padding: 8px 12px;
     display: flex;
     align-items: center;
+    justify-content: space-between;
     gap: 8px;
-    font-size: 0.78rem;
+    font-size: 0.76rem;
     font-weight: 700;
     letter-spacing: 0.5px;
 }
 
+.hg-legend-toggle {
+    width: 100%;
+    border: none;
+    font-family: inherit;
+    cursor: pointer;
+    text-align: left;
+    transition: background-color 0.18s ease;
+}
+
+.hg-legend-toggle:hover {
+    background-color: var(--color-bg-dark-elevated);
+}
+
+.hg-legend-title {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    white-space: nowrap;
+}
+
+.hg-legend-chevron {
+    display: inline-flex;
+    align-items: center;
+    color: #94a3b8;
+    flex-shrink: 0;
+}
+
 .hg-legend-body {
-    padding: 12px;
+    padding: 11px 12px;
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: 9px;
+    max-height: 240px;
+    overflow-y: auto;
 }
 
 .hg-legend-item {
     display: flex;
     align-items: center;
     gap: 8px;
-    font-size: 0.85rem;
+    font-size: 0.82rem;
     color: var(--color-text-secondary);
 }
 
 .hg-legend-color {
-    width: 16px;
-    height: 16px;
+    width: 15px;
+    height: 15px;
     border-radius: 4px;
     border: 1px solid rgba(15, 23, 42, 0.15);
+    flex-shrink: 0;
 }
 
+.hg-legend-dot-round {
+    border-radius: 50%;
+}
+
+.hg-legend-station-dot {
+    width: 15px;
+    height: 15px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    background-color: #10b981;
+    border: 3px solid #ffffff;
+    box-shadow: 0 0 0 1px #0f172a;
+}
+
+.hg-legend-quota-text {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.2;
+}
+
+.hg-legend-quota-text strong {
+    font-size: 0.78rem;
+    color: var(--color-text-primary);
+}
+
+.hg-legend-quota-text span {
+    font-size: 0.69rem;
+    color: var(--color-text-muted);
+}
+
+.hg-legend-item.is-active-bracket {
+    background-color: var(--color-bg-app);
+    padding: 4px 6px;
+    margin: -4px -6px;
+    border-radius: var(--radius-sm);
+    border-left: 3px solid var(--brand-primary);
+}
+
+/* --- Controles de Camada (Flutuante no Desktop, Barra no Topo no Mobile) --- */
 .hg-map-overlay-controls {
     position: absolute;
     bottom: 20px;
     left: 50%;
     transform: translateX(-50%);
-    z-index: 800;
+    z-index: 820;
     background-color: var(--color-bg-surface);
     padding: 6px;
     border-radius: var(--radius-lg);
     box-shadow: var(--shadow-lg);
     border: 1px solid var(--color-border-default);
+    max-width: calc(100% - 24px);
 }
 
 .hg-controls-group {
@@ -141,18 +261,25 @@
 }
 
 .hg-layer-btn {
-    display: flex;
+    display: inline-flex;
     align-items: center;
-    gap: 8px;
-    padding: 10px 18px;
+    justify-content: center;
+    gap: 7px;
+    padding: 10px 16px;
     border: none;
     background: transparent;
+    font-family: inherit;
     font-weight: 600;
-    font-size: 0.9rem;
+    font-size: 0.88rem;
     color: var(--color-text-muted);
     border-radius: var(--radius-md);
     cursor: pointer;
+    white-space: nowrap;
     transition: all 0.2s ease;
+}
+
+.hg-layer-btn svg {
+    flex-shrink: 0;
 }
 
 .hg-layer-btn:hover {
@@ -170,87 +297,56 @@
     color: #d97706;
 }
 
+.hg-layer-btn.active-simulation {
+    background-color: rgba(147, 51, 234, 0.14);
+    color: #7e22ce;
+}
+
+.hg-layer-btn.active-stations {
+    background-color: var(--status-normal-bg);
+    color: var(--status-normal-text);
+}
+
+/* --- Popups Leaflet --- */
 .hg-map-popup {
     display: flex;
     flex-direction: column;
     gap: 6px;
-    min-width: 190px;
+    min-width: 180px;
+    max-width: min(260px, 72vw);
 }
 
 .hg-map-popup strong {
-    font-size: 1rem;
+    font-size: 0.96rem;
     color: var(--color-text-primary);
+    line-height: 1.25;
 }
 
 .hg-map-popup p {
     margin: 0;
-    font-size: 0.85rem;
+    font-size: 0.84rem;
     color: var(--color-text-secondary);
+    line-height: 1.4;
 }
 
 .hg-popup-actions {
     display: flex;
+    flex-wrap: wrap;
     gap: 8px;
     margin-top: 8px;
     padding-top: 8px;
     border-top: 1px solid var(--color-border-default);
 }
 
-@media (max-width: 768px) {
-    .hg-map-wrapper {
-        height: 500px;
-    }
-
-    .hg-map-section.is-maximized {
-        padding: 12px;
-    }
-
-    .hg-layer-btn {
-        padding: 8px 12px;
-        font-size: 0.8rem;
-    }
-
-    .hg-map-overlay-controls {
-        bottom: 12px;
-        width: 92%;
-        max-width: 340px;
-    }
-
-    .hg-controls-group {
-        flex-direction: column;
-        width: 100%;
-    }
-
-    .hg-map-overlay-legend {
-        top: 12px;
-        bottom: auto;
-        left: 12px;
-    }
-}
-
-/* --- Estilos das Estações Telemétricas da ANA no Mapa --- */
-.hg-layer-btn.active-stations {
-    background-color: var(--status-normal-bg);
-    color: var(--status-normal-text);
-}
-
-.hg-legend-station-dot {
-    width: 16px;
-    height: 16px;
-    border-radius: 50%;
-    background-color: #10b981;
-    border: 3px solid #ffffff;
-    box-shadow: 0 0 0 1px #0f172a;
-}
-
 .hg-station-popup-meta {
-    font-size: 0.75rem;
+    font-size: 0.74rem;
     color: var(--color-text-muted);
+    line-height: 1.35;
 }
 
 .hg-station-metrics-grid {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 6px;
     background-color: var(--color-bg-subtle);
     padding: 8px;
@@ -262,33 +358,29 @@
 .hg-station-metric-item {
     display: flex;
     flex-direction: column;
+    min-width: 0;
 }
 
 .hg-station-metric-item span {
-    font-size: 0.68rem;
+    font-size: 0.66rem;
     text-transform: uppercase;
     color: var(--color-text-muted);
     font-weight: 600;
 }
 
 .hg-station-metric-item strong {
-    font-size: 0.92rem;
+    font-size: 0.9rem;
     color: var(--color-text-primary);
+    font-variant-numeric: tabular-nums;
 }
 
-/* --- Barra Superior do Simulador de Cotas (Etapa 1) --- */
-.hg-layer-btn.active-simulation {
-    background-color: rgba(147, 51, 234, 0.14);
-    color: #7e22ce;
-}
-
+/* --- Barra Superior do Simulador de Cotas --- */
 .hg-sim-control-bar {
     position: absolute;
     top: 14px;
     left: 56px;
-    right: 68px;
-    max-width: 840px;
-    z-index: 800;
+    width: min(760px, calc(100% - 416px));
+    z-index: 820;
     background-color: rgba(15, 23, 42, 0.94);
     backdrop-filter: blur(10px);
     -webkit-backdrop-filter: blur(10px);
@@ -314,6 +406,25 @@
     }
 }
 
+.hg-sim-disclaimer-banner {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 6px 10px;
+    border-radius: var(--radius-sm);
+    background-color: rgba(234, 179, 8, 0.16);
+    border: 1px solid rgba(250, 204, 21, 0.4);
+    color: #fef08a;
+    font-size: 0.72rem;
+    line-height: 1.35;
+}
+
+.hg-sim-disclaimer-banner svg {
+    flex-shrink: 0;
+    margin-top: 1px;
+    color: #facc15;
+}
+
 .hg-sim-bar-top {
     display: flex;
     justify-content: space-between;
@@ -329,7 +440,7 @@
     align-items: center;
     gap: 10px;
     min-width: 0;
-    flex: 1;
+    flex: 1 1 240px;
 }
 
 .hg-sim-station-icon {
@@ -360,7 +471,7 @@
     color: #ffffff;
     border: 1px solid #475569;
     border-radius: var(--radius-sm);
-    padding: 5px 28px 5px 10px;
+    padding: 6px 28px 6px 10px;
     font-size: 0.84rem;
     font-weight: 700;
     font-family: inherit;
@@ -378,36 +489,44 @@
 }
 
 .hg-sim-station-tooltip {
-    position: absolute;
-    top: calc(100% + 6px);
-    left: 0;
-    z-index: 900;
-    background-color: #0b1120;
-    color: #f8fafc;
-    padding: 6px 10px;
-    border-radius: var(--radius-sm);
-    border: 1px solid #475569;
-    font-size: 0.75rem;
-    font-weight: 600;
-    width: max-content;
-    max-width: 380px;
-    white-space: normal;
-    box-shadow: var(--shadow-lg);
-    pointer-events: none;
-    opacity: 0;
-    transform: translateY(-4px);
-    transition: opacity 0.16s ease, transform 0.16s ease;
+    display: none;
 }
 
-.hg-sim-station-select-wrap:hover .hg-sim-station-tooltip {
-    opacity: 1;
-    transform: translateY(0);
+@media (hover: hover) and (pointer: fine) {
+    .hg-sim-station-tooltip {
+        display: block;
+        position: absolute;
+        top: calc(100% + 6px);
+        left: 0;
+        z-index: 900;
+        background-color: #0b1120;
+        color: #f8fafc;
+        padding: 6px 10px;
+        border-radius: var(--radius-sm);
+        border: 1px solid #475569;
+        font-size: 0.75rem;
+        font-weight: 600;
+        width: max-content;
+        max-width: min(380px, 80vw);
+        white-space: normal;
+        box-shadow: var(--shadow-lg);
+        pointer-events: none;
+        opacity: 0;
+        transform: translateY(-4px);
+        transition: opacity 0.16s ease, transform 0.16s ease;
+    }
+
+    .hg-sim-station-select-wrap:hover .hg-sim-station-tooltip {
+        opacity: 1;
+        transform: translateY(0);
+    }
 }
 
 .hg-sim-station-sub {
     display: block;
     font-size: 0.73rem;
     color: #94a3b8;
+    line-height: 1.3;
 }
 
 .hg-sim-station-sub strong {
@@ -417,6 +536,7 @@
 .hg-sim-status-group {
     display: flex;
     align-items: center;
+    flex-wrap: wrap;
     gap: 8px;
 }
 
@@ -428,23 +548,25 @@
     border: 1px solid #334155;
     padding: 3px 9px;
     border-radius: var(--radius-full);
+    white-space: nowrap;
 }
 
 .hg-sim-quota-badge {
-    font-size: 0.75rem;
+    font-size: 0.74rem;
     font-weight: 800;
     text-transform: uppercase;
-    letter-spacing: 0.5px;
+    letter-spacing: 0.45px;
     color: #ffffff;
     padding: 4px 12px;
     border-radius: var(--radius-full);
+    white-space: nowrap;
     box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
 }
 
 .hg-sim-controls-row {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 10px 12px;
     flex-wrap: wrap;
 }
 
@@ -456,11 +578,11 @@
 }
 
 .hg-sim-slider-container {
-    flex: 1;
-    min-width: 180px;
+    flex: 1 1 180px;
+    min-width: 160px;
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: 5px;
 }
 
 .hg-sim-range-slider {
@@ -476,8 +598,8 @@
 .hg-sim-range-slider::-webkit-slider-thumb {
     -webkit-appearance: none;
     appearance: none;
-    width: 18px;
-    height: 18px;
+    width: 20px;
+    height: 20px;
     border-radius: 50%;
     background: #ffffff;
     border: 3px solid #0f172a;
@@ -486,8 +608,18 @@
     transition: transform 0.15s ease;
 }
 
+.hg-sim-range-slider::-moz-range-thumb {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: #ffffff;
+    border: 3px solid #0f172a;
+    box-shadow: 0 0 0 2px #ffffff, 0 2px 6px rgba(0, 0, 0, 0.45);
+    cursor: grab;
+}
+
 .hg-sim-range-slider::-webkit-slider-thumb:hover {
-    transform: scale(1.12);
+    transform: scale(1.1);
 }
 
 .hg-sim-slider-ticks {
@@ -495,11 +627,11 @@
     justify-content: space-between;
     font-size: 0.66rem;
     font-weight: 600;
-    color: #64748b;
+    color: #94a3b8;
     padding: 0 2px;
+    font-variant-numeric: tabular-nums;
 }
 
-/* Input numérico limpo e sem as setas nativas de subir/descer */
 .hg-sim-number-field {
     display: inline-flex;
     align-items: center;
@@ -507,7 +639,7 @@
     border-radius: var(--radius-md);
     padding: 0 10px;
     background-color: #0f172a;
-    height: 34px;
+    height: 38px;
     transition: border-color 0.2s ease;
 }
 
@@ -516,11 +648,11 @@
 }
 
 .hg-sim-number-field input {
-    width: 52px;
+    width: 54px;
     background: transparent;
     border: none;
     color: #ffffff;
-    font-size: 0.88rem;
+    font-size: 0.92rem;
     font-weight: 800;
     font-variant-numeric: tabular-nums;
     text-align: right;
@@ -545,11 +677,14 @@
 .hg-sim-current-btn {
     display: inline-flex;
     align-items: center;
+    justify-content: center;
     gap: 6px;
-    padding: 7px 12px;
+    height: 38px;
+    padding: 0 12px;
     border-radius: var(--radius-md);
     font-size: 0.78rem;
     font-weight: 700;
+    font-family: inherit;
     background-color: #2563eb;
     color: #ffffff;
     border: 1px solid #3b82f6;
@@ -558,51 +693,19 @@
     white-space: nowrap;
 }
 
-.hg-sim-current-btn:hover {
+.hg-sim-current-btn:hover:not(:disabled) {
     background-color: #1d4ed8;
 }
 
-.hg-sim-current-btn.is-synced {
+.hg-sim-current-btn.is-synced,
+.hg-sim-current-btn:disabled {
     background-color: #1e293b;
     color: #94a3b8;
     border-color: #334155;
+    cursor: default;
 }
 
-/* --- Legenda Expandida para as 5 Faixas de Cota --- */
-.hg-map-overlay-legend.is-simulation-legend {
-    width: 235px;
-}
-
-.hg-legend-dot-round {
-    border-radius: 50%;
-    flex-shrink: 0;
-}
-
-.hg-legend-quota-text {
-    display: flex;
-    flex-direction: column;
-    line-height: 1.2;
-}
-
-.hg-legend-quota-text strong {
-    font-size: 0.8rem;
-    color: var(--color-text-primary);
-}
-
-.hg-legend-quota-text span {
-    font-size: 0.7rem;
-    color: var(--color-text-muted);
-}
-
-.hg-legend-item.is-active-bracket {
-    background-color: var(--color-bg-app);
-    padding: 4px 6px;
-    margin: -4px -6px;
-    border-radius: var(--radius-sm);
-    border-left: 3px solid var(--brand-primary);
-}
-
-/* --- Camada de Mancha de Inundação Topográfica (Etapa 2) --- */
+/* --- Camada de Mancha de Inundação Topográfica --- */
 .hg-sim-canvas-tile {
     pointer-events: none;
     transition: opacity 0.15s ease;
@@ -619,11 +722,12 @@
     border: 1px solid #3b82f6;
     border-radius: var(--radius-full);
     padding: 6px 14px;
-    font-size: 0.78rem;
+    font-size: 0.76rem;
     font-weight: 600;
     display: inline-flex;
     align-items: center;
     gap: 8px;
+    max-width: calc(100% - 24px);
     box-shadow: var(--shadow-lg);
     pointer-events: none;
 }
@@ -632,6 +736,7 @@
     width: 8px;
     height: 8px;
     border-radius: 50%;
+    flex-shrink: 0;
     background-color: #60a5fa;
     animation: hgSimDotPulse 1s infinite ease-in-out;
 }
@@ -648,14 +753,352 @@
     }
 }
 
-/* --- Painel Lateral de Vias Atingidas por Cota (Etapa 3) --- */
-.hg-sim-streets-panel {
+/* --- Dock Lateral Direito (Pesquisa de Ruas + Vias Atingidas) --- */
+.hg-sim-right-dock {
     position: absolute;
     top: 64px;
     right: 14px;
-    width: 320px;
-    max-height: calc(100% - 150px);
-    z-index: 800;
+    width: 330px;
+    max-height: calc(100% - 148px);
+    z-index: 830;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    pointer-events: none;
+}
+
+.hg-sim-right-dock > * {
+    pointer-events: auto;
+}
+
+/* --- Pesquisa de Ruas e Card de Diagnóstico --- */
+.hg-sim-search-container {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.hg-sim-search-input-box {
+    position: relative;
+    display: flex;
+    align-items: center;
+    background-color: rgba(15, 23, 42, 0.95);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid #475569;
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-lg);
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.hg-sim-search-input-box:focus-within {
+    border-color: #60a5fa;
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.25);
+}
+
+.hg-sim-search-icon {
+    position: absolute;
+    left: 12px;
+    color: #94a3b8;
+    pointer-events: none;
+}
+
+.hg-sim-search-input {
+    width: 100%;
+    background: transparent;
+    border: none;
+    color: #f8fafc;
+    font-size: 0.86rem;
+    font-weight: 600;
+    font-family: inherit;
+    padding: 10px 34px 10px 36px;
+    outline: none;
+}
+
+.hg-sim-search-input::placeholder {
+    color: #94a3b8;
+    font-weight: 500;
+}
+
+.hg-sim-search-clear-btn {
+    position: absolute;
+    right: 8px;
+    background: rgba(51, 65, 85, 0.6);
+    border: none;
+    color: #cbd5e1;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.hg-sim-search-clear-btn:hover {
+    background-color: #475569;
+    color: #ffffff;
+}
+
+.hg-sim-search-dropdown {
+    position: absolute;
+    top: calc(100% + 4px);
+    left: 0;
+    right: 0;
+    z-index: 920;
+    background-color: #0f172a;
+    border: 1px solid #475569;
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-xl);
+    max-height: 240px;
+    overflow-y: auto;
+    padding: 6px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.hg-sim-search-no-results {
+    padding: 12px;
+    text-align: center;
+    font-size: 0.78rem;
+    color: #94a3b8;
+}
+
+.hg-sim-search-option {
+    width: 100%;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm);
+    padding: 9px 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    text-align: left;
+    color: #f8fafc;
+    font-family: inherit;
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+}
+
+.hg-sim-search-option:hover {
+    background-color: #1e293b;
+    border-color: #334155;
+}
+
+.hg-sim-search-option-main {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+    flex: 1;
+}
+
+.hg-sim-search-option-main strong {
+    font-size: 0.82rem;
+    color: #ffffff;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.hg-sim-search-option-main span {
+    font-size: 0.7rem;
+    color: #94a3b8;
+}
+
+.hg-sim-search-status-tag {
+    font-size: 0.68rem;
+    font-weight: 800;
+    padding: 3px 7px;
+    border-radius: var(--radius-full);
+    flex-shrink: 0;
+    font-variant-numeric: tabular-nums;
+}
+
+.hg-sim-search-status-tag.safe {
+    background-color: rgba(16, 185, 129, 0.18);
+    color: #6ee7b7;
+    border: 1px solid rgba(16, 185, 129, 0.35);
+}
+
+.hg-sim-search-status-tag.watch {
+    background-color: rgba(250, 204, 21, 0.2);
+    color: #fef08a;
+}
+
+.hg-sim-search-status-tag.warning {
+    background-color: rgba(249, 115, 22, 0.2);
+    color: #fdba74;
+}
+
+.hg-sim-search-status-tag.critical {
+    background-color: rgba(239, 68, 68, 0.22);
+    color: #fca5a5;
+}
+
+/* --- Card de Diagnóstico da Via Selecionada --- */
+.hg-sim-street-diagnostic-card {
+    background-color: rgba(15, 23, 42, 0.95);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid #475569;
+    border-left-width: 4px;
+    border-radius: var(--radius-md);
+    padding: 11px 12px;
+    color: #f8fafc;
+    box-shadow: var(--shadow-lg);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.hg-sim-street-diagnostic-card.is-safe {
+    border-left-color: #10b981;
+}
+
+.hg-sim-street-diagnostic-card.is-watch {
+    border-left-color: #facc15;
+}
+
+.hg-sim-street-diagnostic-card.is-warning {
+    border-left-color: #f97316;
+}
+
+.hg-sim-street-diagnostic-card.is-critical {
+    border-left-color: #ef4444;
+}
+
+.hg-sim-diag-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.hg-sim-diag-title-wrap {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    min-width: 0;
+}
+
+.diag-icon-safe {
+    color: #10b981;
+    flex-shrink: 0;
+    margin-top: 2px;
+}
+
+.diag-icon-flooded {
+    color: #f97316;
+    flex-shrink: 0;
+    margin-top: 2px;
+}
+
+.hg-sim-diag-title-wrap h4 {
+    margin: 0;
+    font-size: 0.84rem;
+    font-weight: 700;
+    color: #ffffff;
+    line-height: 1.25;
+}
+
+.hg-sim-diag-title-wrap span {
+    font-size: 0.7rem;
+    color: #94a3b8;
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+}
+
+.hg-sim-diag-close {
+    background: transparent;
+    border: none;
+    color: #94a3b8;
+    cursor: pointer;
+    width: 28px;
+    height: 28px;
+    border-radius: var(--radius-sm);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.hg-sim-diag-close:hover {
+    color: #ffffff;
+    background-color: rgba(255, 255, 255, 0.08);
+}
+
+.hg-sim-diag-metrics {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+}
+
+.hg-sim-diag-metric-box {
+    background-color: #1e293b;
+    border: 1px solid #334155;
+    border-radius: var(--radius-sm);
+    padding: 7px 9px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.hg-sim-diag-metric-box span {
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    color: #94a3b8;
+    font-weight: 600;
+}
+
+.hg-sim-diag-metric-box strong {
+    font-size: 0.84rem;
+    color: #f8fafc;
+    font-variant-numeric: tabular-nums;
+}
+
+.hg-sim-diag-metric-box strong.text-safe {
+    color: #34d399;
+}
+
+.hg-sim-diag-metric-box strong.text-danger {
+    color: #fdba74;
+}
+
+.hg-sim-diag-jump-btn {
+    width: 100%;
+    background-color: rgba(37, 99, 235, 0.22);
+    border: 1px solid rgba(59, 130, 246, 0.45);
+    color: #93c5fd;
+    border-radius: var(--radius-sm);
+    padding: 8px 10px;
+    font-size: 0.76rem;
+    font-weight: 700;
+    font-family: inherit;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.hg-sim-diag-jump-btn:hover {
+    background-color: #2563eb;
+    color: #ffffff;
+}
+
+/* --- Painel de Vias Atingidas por Cota --- */
+.hg-sim-streets-panel {
+    width: 100%;
+    flex: 1;
+    min-height: 0;
     background-color: rgba(15, 23, 42, 0.94);
     backdrop-filter: blur(10px);
     -webkit-backdrop-filter: blur(10px);
@@ -666,11 +1109,10 @@
     display: flex;
     flex-direction: column;
     overflow: hidden;
-    transition: max-height 0.22s ease;
 }
 
 .hg-sim-streets-header {
-    padding: 12px 14px;
+    padding: 11px 14px;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -686,6 +1128,7 @@
     display: flex;
     align-items: center;
     gap: 9px;
+    min-width: 0;
 }
 
 .hg-sim-streets-title-group .icon-alert {
@@ -719,6 +1162,7 @@
     display: flex;
     align-items: center;
     gap: 6px;
+    flex-shrink: 0;
 }
 
 .hg-sim-streets-count-pill {
@@ -730,6 +1174,7 @@
     color: #94a3b8;
     border: 1px solid #334155;
     font-variant-numeric: tabular-nums;
+    white-space: nowrap;
 }
 
 .hg-sim-streets-count-pill.has-impact {
@@ -742,8 +1187,8 @@
     background: transparent;
     border: 1px solid #334155;
     color: #cbd5e1;
-    width: 26px;
-    height: 26px;
+    width: 32px;
+    height: 32px;
     border-radius: var(--radius-sm);
     display: flex;
     align-items: center;
@@ -775,9 +1220,9 @@
 .hg-sim-summary-chip {
     flex: 1;
     text-align: center;
-    font-size: 0.69rem;
+    font-size: 0.7rem;
     font-weight: 700;
-    padding: 3px 6px;
+    padding: 4px 6px;
     border-radius: var(--radius-sm);
 }
 
@@ -794,7 +1239,7 @@
 }
 
 .hg-sim-streets-empty {
-    padding: 24px 16px;
+    padding: 22px 16px;
     text-align: center;
     display: flex;
     flex-direction: column;
@@ -815,7 +1260,7 @@
 
 .hg-sim-streets-empty p {
     margin: 0;
-    font-size: 0.75rem;
+    font-size: 0.76rem;
     line-height: 1.4;
 }
 
@@ -827,7 +1272,7 @@
     display: flex;
     flex-direction: column;
     gap: 6px;
-    max-height: 360px;
+    max-height: 340px;
 }
 
 .hg-sim-streets-list::-webkit-scrollbar {
@@ -845,13 +1290,14 @@
     border: 1px solid #334155;
     border-left-width: 4px;
     border-radius: var(--radius-sm);
-    padding: 8px 10px;
+    padding: 9px 10px;
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 8px;
     text-align: left;
     color: #f8fafc;
+    font-family: inherit;
     cursor: pointer;
     transition: all 0.15s ease;
 }
@@ -887,7 +1333,7 @@
 }
 
 .hg-sim-street-name {
-    font-size: 0.8rem;
+    font-size: 0.82rem;
     font-weight: 700;
     color: #ffffff;
     white-space: nowrap;
@@ -896,7 +1342,7 @@
 }
 
 .hg-sim-street-meta {
-    font-size: 0.69rem;
+    font-size: 0.7rem;
     color: #94a3b8;
     display: inline-flex;
     align-items: center;
@@ -935,7 +1381,7 @@
 }
 
 .hg-sim-focus-hint {
-    font-size: 0.64rem;
+    font-size: 0.65rem;
     color: #60a5fa;
     display: inline-flex;
     align-items: center;
@@ -943,393 +1389,171 @@
     font-weight: 600;
 }
 
-@media (max-width: 960px) {
-    .hg-sim-streets-panel {
-        top: auto;
-        bottom: 78px;
-        right: 12px;
-        width: 280px;
-        max-height: 260px;
+/* =========================================================================
+   Layout Compacto Empilhado (< 840px de espaço real no container do mapa)
+   Zero sobreposições no celular, tablet e notebooks com sidebar aberta
+   ========================================================================= */
+@container map-workspace (max-width: 839px) {
+    .hg-map-workspace {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        height: auto;
     }
-}
 
-/* --- Dock Lateral Direito (Etapa 3 + Etapa 4: Pesquisa + Vias Atingidas) --- */
-.hg-sim-right-dock {
-    position: absolute;
-    top: 64px;
-    right: 14px;
-    width: 330px;
-    max-height: calc(100% - 148px);
-    z-index: 810;
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    pointer-events: none;
-}
-
-.hg-sim-right-dock > * {
-    pointer-events: auto;
-}
-
-/* Sobrescreve posicionamento individual do painel da Etapa 3 quando dentro do dock */
-.hg-sim-right-dock .hg-sim-streets-panel {
-    position: static;
-    width: 100%;
-    max-height: none;
-    flex: 1;
-    min-height: 0;
-}
-
-/* --- Pesquisa de Ruas e Card de Diagnóstico de Cota (Etapa 4) --- */
-.hg-sim-search-container {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-}
-
-.hg-sim-search-input-box {
-    position: relative;
-    display: flex;
-    align-items: center;
-    background-color: rgba(15, 23, 42, 0.95);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
-    border: 1px solid #475569;
-    border-radius: var(--radius-md);
-    box-shadow: var(--shadow-lg);
-    transition: border-color 0.2s ease, box-shadow 0.2s ease;
-}
-
-.hg-sim-search-input-box:focus-within {
-    border-color: #60a5fa;
-    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.25);
-}
-
-.hg-sim-search-icon {
-    position: absolute;
-    left: 12px;
-    color: #94a3b8;
-    pointer-events: none;
-}
-
-.hg-sim-search-input {
-    width: 100%;
-    background: transparent;
-    border: none;
-    color: #f8fafc;
-    font-size: 0.82rem;
-    font-weight: 600;
-    font-family: inherit;
-    padding: 10px 32px 10px 34px;
-    outline: none;
-}
-
-.hg-sim-search-input::placeholder {
-    color: #94a3b8;
-    font-weight: 500;
-}
-
-.hg-sim-search-clear-btn {
-    position: absolute;
-    right: 8px;
-    background: rgba(51, 65, 85, 0.6);
-    border: none;
-    color: #cbd5e1;
-    width: 22px;
-    height: 22px;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    transition: background-color 0.15s ease, color 0.15s ease;
-}
-
-.hg-sim-search-clear-btn:hover {
-    background-color: #475569;
-    color: #ffffff;
-}
-
-.hg-sim-search-dropdown {
-    position: absolute;
-    top: 42px;
-    left: 0;
-    right: 0;
-    z-index: 920;
-    background-color: #0f172a;
-    border: 1px solid #475569;
-    border-radius: var(--radius-md);
-    box-shadow: var(--shadow-xl);
-    max-height: 260px;
-    overflow-y: auto;
-    padding: 6px;
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-}
-
-.hg-sim-search-no-results {
-    padding: 12px;
-    text-align: center;
-    font-size: 0.76rem;
-    color: #94a3b8;
-}
-
-.hg-sim-search-option {
-    width: 100%;
-    background: transparent;
-    border: 1px solid transparent;
-    border-radius: var(--radius-sm);
-    padding: 8px 10px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    text-align: left;
-    color: #f8fafc;
-    cursor: pointer;
-    transition: background-color 0.15s ease;
-}
-
-.hg-sim-search-option:hover {
-    background-color: #1e293b;
-    border-color: #334155;
-}
-
-.hg-sim-search-option-main {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-    min-width: 0;
-    flex: 1;
-}
-
-.hg-sim-search-option-main strong {
-    font-size: 0.8rem;
-    color: #ffffff;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-}
-
-.hg-sim-search-option-main span {
-    font-size: 0.69rem;
-    color: #94a3b8;
-}
-
-.hg-sim-search-status-tag {
-    font-size: 0.68rem;
-    font-weight: 800;
-    padding: 3px 7px;
-    border-radius: var(--radius-full);
-    flex-shrink: 0;
-    font-variant-numeric: tabular-nums;
-}
-
-.hg-sim-search-status-tag.safe {
-    background-color: rgba(16, 185, 129, 0.18);
-    color: #6ee7b7;
-    border: 1px solid rgba(16, 185, 129, 0.35);
-}
-
-.hg-sim-search-status-tag.watch {
-    background-color: rgba(250, 204, 21, 0.2);
-    color: #fef08a;
-}
-
-.hg-sim-search-status-tag.warning {
-    background-color: rgba(249, 115, 22, 0.2);
-    color: #fdba74;
-}
-
-.hg-sim-search-status-tag.critical {
-    background-color: rgba(239, 68, 68, 0.22);
-    color: #fca5a5;
-}
-
-/* Card de Diagnóstico da Via Selecionada */
-.hg-sim-street-diagnostic-card {
-    background-color: rgba(15, 23, 42, 0.95);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
-    border: 1px solid #475569;
-    border-left-width: 4px;
-    border-radius: var(--radius-md);
-    padding: 10px 12px;
-    color: #f8fafc;
-    box-shadow: var(--shadow-lg);
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-}
-
-.hg-sim-street-diagnostic-card.is-safe {
-    border-left-color: #10b981;
-}
-
-.hg-sim-street-diagnostic-card.is-watch {
-    border-left-color: #facc15;
-}
-
-.hg-sim-street-diagnostic-card.is-warning {
-    border-left-color: #f97316;
-}
-
-.hg-sim-street-diagnostic-card.is-critical {
-    border-left-color: #ef4444;
-}
-
-.hg-sim-diag-header {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 8px;
-}
-
-.hg-sim-diag-title-wrap {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    min-width: 0;
-}
-
-.diag-icon-safe {
-    color: #10b981;
-    flex-shrink: 0;
-}
-
-.diag-icon-flooded {
-    color: #f97316;
-    flex-shrink: 0;
-}
-
-.hg-sim-diag-title-wrap h4 {
-    margin: 0;
-    font-size: 0.82rem;
-    font-weight: 700;
-    color: #ffffff;
-    line-height: 1.2;
-}
-
-.hg-sim-diag-title-wrap span {
-    font-size: 0.69rem;
-    color: #94a3b8;
-    display: inline-flex;
-    align-items: center;
-    gap: 3px;
-}
-
-.hg-sim-diag-close {
-    background: transparent;
-    border: none;
-    color: #94a3b8;
-    cursor: pointer;
-    padding: 2px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-
-.hg-sim-diag-close:hover {
-    color: #ffffff;
-}
-
-.hg-sim-diag-metrics {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 6px;
-}
-
-.hg-sim-diag-metric-box {
-    background-color: #1e293b;
-    border: 1px solid #334155;
-    border-radius: var(--radius-sm);
-    padding: 6px 8px;
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-}
-
-.hg-sim-diag-metric-box span {
-    font-size: 0.65rem;
-    text-transform: uppercase;
-    color: #94a3b8;
-    font-weight: 600;
-}
-
-.hg-sim-diag-metric-box strong {
-    font-size: 0.82rem;
-    color: #f8fafc;
-    font-variant-numeric: tabular-nums;
-}
-
-.hg-sim-diag-metric-box strong.text-safe {
-    color: #34d399;
-}
-
-.hg-sim-diag-metric-box strong.text-danger {
-    color: #fdba74;
-}
-
-.hg-sim-diag-jump-btn {
-    width: 100%;
-    background-color: rgba(37, 99, 235, 0.22);
-    border: 1px solid rgba(59, 130, 246, 0.45);
-    color: #93c5fd;
-    border-radius: var(--radius-sm);
-    padding: 6px 10px;
-    font-size: 0.74rem;
-    font-weight: 700;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-    cursor: pointer;
-    transition: all 0.15s ease;
-}
-
-.hg-sim-diag-jump-btn:hover {
-    background-color: #2563eb;
-    color: #ffffff;
-}
-
-@media (max-width: 1200px) {
-    .hg-sim-control-bar {
-        max-width: calc(100% - 415px);
+    .hg-map-overlay-controls {
+        position: static;
+        transform: none;
+        width: 100%;
+        max-width: none;
+        padding: 5px;
+        border-radius: var(--radius-md);
+        box-shadow: var(--shadow-sm);
     }
-}
 
-@media (max-width: 960px) {
+    .hg-controls-group {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 5px;
+    }
+
+    .hg-layer-btn {
+        padding: 9px 8px;
+        font-size: 0.78rem;
+        gap: 6px;
+        min-width: 0;
+    }
+
+    .hg-layer-btn span {
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .hg-map-wrapper {
+        height: clamp(360px, 54dvh, 520px);
+        flex-shrink: 0;
+    }
+
+    .hg-map-workspace.is-simulation .hg-map-wrapper {
+        height: clamp(290px, 44dvh, 430px);
+    }
+
+    .hg-map-overlay-legend {
+        bottom: 12px;
+        left: 12px;
+        width: min(220px, calc(100% - 24px));
+    }
+
+    .hg-map-overlay-legend.is-collapsed {
+        width: auto;
+    }
+
+    .hg-sim-loading-pill {
+        bottom: 52px;
+        padding: 5px 12px;
+        font-size: 0.72rem;
+    }
+
     .hg-sim-control-bar {
+        position: static;
+        width: 100%;
+        max-width: none;
+        padding: 12px 14px;
+        box-shadow: var(--shadow-md);
+        animation: none;
+        background-color: #0f172a;
+        backdrop-filter: none;
+    }
+
+    .hg-sim-station-select-wrap {
         max-width: none;
     }
 
     .hg-sim-right-dock {
-        top: auto;
-        bottom: 78px;
-        right: 12px;
-        width: 290px;
-        max-height: 310px;
+        position: static;
+        width: 100%;
+        max-height: none;
+        pointer-events: auto;
+    }
+
+    .hg-sim-streets-panel {
+        background-color: #0f172a;
+        backdrop-filter: none;
+        box-shadow: var(--shadow-md);
+    }
+
+    .hg-sim-streets-list {
+        max-height: 280px;
+    }
+
+    /* Ajustes para fullscreen em telas compactas */
+    .hg-map-section.is-maximized .hg-map-workspace:not(.is-simulation) {
+        height: 100%;
+    }
+
+    .hg-map-section.is-maximized
+    .hg-map-workspace:not(.is-simulation)
+    .hg-map-wrapper {
+        flex: 1;
+        min-height: 0;
+        height: auto;
+    }
+
+    .hg-map-section.is-maximized .hg-map-workspace.is-simulation {
+        height: 100%;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        padding-bottom: 12px;
+    }
+
+    .hg-map-section.is-maximized
+    .hg-map-workspace.is-simulation
+    .hg-map-wrapper {
+        height: clamp(280px, 48dvh, 440px);
     }
 }
 
-/* --- Aviso de Simulação Topográfica Ilustrativa (Etapa 3) --- */
-.hg-sim-disclaimer-banner {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 6px 10px;
-    margin-bottom: 8px;
-    border-radius: var(--radius-sm);
-    background-color: rgba(234, 179, 8, 0.16);
-    border: 1px solid rgba(250, 204, 21, 0.4);
-    color: #fef08a;
-    font-size: 0.72rem;
-    line-height: 1.35;
-}
+/* --- Celulares (< 560px de espaço real no container do mapa) --- */
+@container map-workspace (max-width: 559px) {
+    .hg-controls-group {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
 
-.hg-sim-disclaimer-banner svg {
-    flex-shrink: 0;
-    color: #facc15;
+    .hg-layer-btn {
+        padding: 10px 8px;
+        font-size: 0.78rem;
+    }
+
+    .hg-sim-station-select,
+    .hg-sim-search-input,
+    .hg-sim-number-field input {
+        font-size: 1rem;
+    }
+
+    .hg-sim-level-label {
+        flex: 1 1 100%;
+    }
+
+    .hg-sim-slider-container {
+        flex: 1 1 100%;
+    }
+
+    .hg-sim-range-slider::-webkit-slider-thumb {
+        width: 24px;
+        height: 24px;
+    }
+
+    .hg-sim-range-slider::-moz-range-thumb {
+        width: 24px;
+        height: 24px;
+    }
+
+    .hg-sim-current-btn {
+        flex: 1;
+    }
+
+    .hg-sim-status-group {
+        width: 100%;
+        justify-content: space-between;
+    }
 }

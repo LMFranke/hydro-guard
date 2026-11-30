@@ -1,33 +1,23 @@
-.hg-main-content > *:nth-last-child(2) {
-    margin-bottom: 4rem;
-}
-
 .hg-footer {
     background-color: var(--color-bg-dark-elevated);
     color: #cbd5e1;
-    margin: auto -1.5rem -1.5rem -1.5rem;
-    padding: 3rem 1.5rem 1.5rem 1.5rem;
-}
-
-@media (min-width: 1024px) {
-    .hg-footer {
-        margin: auto -2.5rem -2.5rem -2.5rem;
-        padding: 3rem 2.5rem 1.5rem 2.5rem;
-    }
+    margin-inline: calc(var(--layout-pad-x) * -1);
+    padding: clamp(2rem, 4vw, 3rem) var(--layout-pad-x)
+    calc(1.5rem + env(safe-area-inset-bottom, 0px));
 }
 
 .hg-footer-content {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-    gap: 2rem;
-    margin-bottom: 2.5rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+    gap: clamp(1.5rem, 3vw, 2rem);
+    margin-bottom: 2rem;
 }
 
 .hg-footer-title {
     color: #ffffff;
-    font-size: 1rem;
+    font-size: 0.95rem;
     font-weight: 700;
-    margin-bottom: 1.1rem;
+    margin-bottom: 0.95rem;
     text-transform: uppercase;
     letter-spacing: 0.5px;
 }
@@ -36,7 +26,8 @@
     margin-bottom: 0.5rem;
     line-height: 1.5;
     color: var(--color-text-subtle);
-    font-size: 0.92rem;
+    font-size: 0.9rem;
+    word-break: break-word;
 }
 
 .hg-footer-links {
@@ -48,13 +39,14 @@
 .hg-footer-links li {
     margin-bottom: 0.65rem;
     color: var(--color-text-subtle);
-    font-size: 0.92rem;
+    font-size: 0.9rem;
 }
 
 .hg-footer-links a {
     color: var(--color-text-subtle);
     text-decoration: none;
     transition: color 0.2s ease;
+    word-break: break-word;
 }
 
 .hg-footer-links a:hover {
@@ -70,6 +62,6 @@
     border-top: 1px solid var(--color-border-dark);
     padding-top: 1.25rem;
     text-align: center;
-    font-size: 0.85rem;
+    font-size: 0.84rem;
     color: var(--color-text-muted);
 }

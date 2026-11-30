@@ -90,3 +90,23 @@
     background-color: var(--color-border-default);
     color: var(--color-text-primary);
 }
+
+.hg-btn svg {
+    flex-shrink: 0;
+}
+
+@media (max-width: 640px) {
+    .hg-btn {
+        white-space: normal;
+        text-align: center;
+        line-height: 1.25;
+    }
+
+    .hg-btn-md {
+        min-height: 42px;
+    }
+
+    .hg-btn-lg {
+        min-height: 46px;
+    }
+}

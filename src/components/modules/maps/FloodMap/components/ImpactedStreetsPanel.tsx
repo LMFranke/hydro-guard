@@ -38,7 +38,9 @@ export const ImpactedStreetsPanel = memo(function ImpactedStreetsPanel({
                                                                            onSelectStreet,
                                                                        }: ImpactedStreetsPanelProps) {
     const { t } = useTranslation('maps');
-    const [isCollapsed, setIsCollapsed] = useState(false);
+    const [isCollapsed, setIsCollapsed] = useState<boolean>(() =>
+        typeof window !== 'undefined' ? window.innerWidth < 1024 : false
+    );
 
     const criticalCount = impactedStreets.filter(
         (s) => s.severity === 'CRITICAL'
